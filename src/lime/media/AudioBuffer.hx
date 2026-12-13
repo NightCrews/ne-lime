@@ -1,11 +1,17 @@
 package lime.media;
 
 import haxe.io.Bytes;
+import haxe.io.Input;
 import haxe.io.Path;
+#if sys
+import sys.io.File;
+import sys.io.FileInput;
+#end
 import lime._internal.backend.native.NativeCFFI;
 import lime._internal.format.Base64;
 import lime.app.Future;
 import lime.app.Promise;
+import lime.media.AudioManager;
 import lime.media.openal.AL;
 import lime.media.openal.ALBuffer;
 import lime.media.vorbis.VorbisFile;
@@ -41,11 +47,14 @@ import flash.net.URLRequest;
 
 	@see lime.media.AudioSource
 **/
+@:access(lime.media.AudioManager)
 class AudioBuffer
 {
 	/**
 		The number of bits per sample in the audio data.
 	**/
+	@:noCompletion private var __isDisposed:Bool;
+
 	public var bitsPerSample:Int;
 
 	/**
@@ -57,6 +66,12 @@ class AudioBuffer
 		The raw audio data stored as a `UInt8Array`.
 	**/
 	public var data:UInt8Array;
+
+	/**
+		Native target only.
+		The decoder for this audio buffer (CNE compatibility).
+	**/
+	public var decoder:AudioDecoder;
 
 	/**
 		The sample rate of the audio data, in Hz.
@@ -96,9 +111,87 @@ class AudioBuffer
 	**/
 	public function dispose():Void
 	{
+		__isDisposed = true;
+		#if (lime_cffi && !macro)
+		if (decoder != null) decoder.dispose();
+		decoder = null;
+		#end
 		#if (js && html5 && lime_howlerjs)
 		__srcHowl.unload();
 		#end
+	}
+
+	/**
+		Creates an `AudioBuffer` from an `AudioDecoder` (CNE compatibility).
+	**/
+	public function load():Void
+	{
+		if (decoder == null) return;
+
+		// OpenAL can only play 8 or 16 bits per sample audio.
+		var word = decoder.bitsPerSample > 16 ? 2 : decoder.bitsPerSample >> 3;
+
+		bitsPerSample = word << 3;
+		channels = decoder.channels;
+		sampleRate = decoder.sampleRate;
+		data = new UInt8Array(haxe.Int64.toInt(decoder.total() * channels * word));
+		decoder.decode(data.buffer, 0, data.byteLength, word);
+	}
+
+	public function loadAsync(?onLoad:AudioBuffer->Void, ?onError:String->Void):Void
+	{
+		try
+		{
+			load();
+			if (onLoad != null) onLoad(this);
+		}
+		catch (e:Dynamic)
+		{
+			if (onError != null) onError(Std.string(e));
+		}
+	}
+
+	public static function loadFromDecoder(audioDecoder:AudioDecoder, autoDisposeDecoder = false):Future<AudioBuffer>
+	{
+		var promise = new Promise<AudioBuffer>();
+		var audioBuffer = new AudioBuffer();
+		audioBuffer.decoder = audioDecoder;
+		audioBuffer.loadAsync(function(audioBuffer) {
+			if (autoDisposeDecoder)
+			{
+				audioBuffer.decoder.dispose();
+				audioBuffer.decoder = null;
+			}
+			promise.complete(audioBuffer);
+		});
+		return promise.future;
+	}
+
+	public static function fromDecoder(audioDecoder:AudioDecoder, stream:Bool = false, autoDisposeDecoder:Bool = false):AudioBuffer
+	{
+		var audioBuffer = new AudioBuffer();
+		audioBuffer.decoder = audioDecoder;
+
+		// OpenAL can only play 8 or 16 bits per sample audio.
+		var word = audioDecoder.bitsPerSample > 16 ? 2 : audioDecoder.bitsPerSample >> 3;
+
+		audioBuffer.bitsPerSample = word << 3;
+		audioBuffer.channels = audioDecoder.channels;
+		audioBuffer.sampleRate = audioDecoder.sampleRate;
+
+		if (!stream || !audioDecoder.seekable())
+		{
+			audioBuffer.data = new UInt8Array(haxe.Int64.toInt(audioDecoder.total() * audioDecoder.channels * word));
+			audioDecoder.decode(audioBuffer.data.buffer, 0, audioBuffer.data.byteLength, word);
+
+			if (autoDisposeDecoder)
+			{
+				audioBuffer.decoder = null;
+				audioDecoder.dispose();
+			}
+		}
+
+		return audioBuffer;
 	}
 
 	/**
@@ -441,6 +534,115 @@ class AudioBuffer
 		return null;
 	}
 
+	@:noCompletion private static function __getCodecFromBytes(bytes:Bytes):AudioCodec
+	{
+		try
+		{
+			var signature = bytes.getString(0, 4);
+
+			switch (signature.substr(0, 3)) {
+				case "ID3": return MPEG;
+			}
+
+			switch (signature) {
+				case "OggS":
+					var fmt = bytes.getString(28, 4);
+					if (fmt == "Opus") return OPUS;// OpusHead
+					else return VORBIS;
+				case "fLaC": return FLAC;
+				case "RIFF":
+					var fmt = bytes.getString(8, 4);
+					if (fmt == "WAVE") return WAVE;
+			}
+		}
+		catch (e:Dynamic)
+		{
+			// if the bytes don't represent a valid UTF-8 string, getString()
+			// may throw an exception. in that case, we expect to end up in
+			// the default switch case below where it tries to detect MPEG.
+		}
+
+		if (bytes.get(0) == 255) {
+			var b = bytes.get(1);
+			if (b == 251 || b == 250 || b == 243) return MPEG;
+		}
+
+		return null;
+	}
+
+	@:noCompletion private static function __getCodecFromInput(input:Input):AudioCodec
+	{
+		var bytes = Bytes.alloc(4);
+		input.readBytes(bytes, 0, 4);
+
+		try
+		{
+			var signature = bytes.getString(0, 4);
+
+			switch (signature.substr(0, 3)) {
+				case "ID3": return MPEG;
+			}
+
+			switch (signature) {
+				case "OggS":
+					#if sys
+					if (input is FileInput) cast(input, FileInput).seek(24, sys.io.FileSeek.SeekCur);
+					else
+					#end for (i in 0...24) input.readByte();
+
+					var fmt = input.readString(4);
+					if (fmt == "Opus") return OPUS;// OpusHead
+					else return VORBIS;
+				case "fLaC": return FLAC;
+				case "RIFF":
+					#if sys
+					if (input is FileInput) cast(input, FileInput).seek(4, sys.io.FileSeek.SeekCur);
+					else
+					#end for (i in 0...4) input.readByte();
+
+					var fmt = input.readString(4);
+					if (fmt == "WAVE") return WAVE;
+			}
+		}
+		catch (e:Dynamic)
+		{
+			// if the bytes don't represent a valid UTF-8 string, getString()
+			// may throw an exception. in that case, we expect to end up in
+			// the default switch case below where it tries to detect MPEG.
+		}
+
+		if (bytes.get(0) == 255) {
+			var b = bytes.get(1);
+			if (b == 251 || b == 250 || b == 243) return MPEG;
+		}
+
+		return null;
+	}
+
+	public static function getCodec(resource:Dynamic):AudioCodec
+	{
+		if (resource is haxe.io.Bytes)
+		{
+			return __getCodecFromBytes(cast resource);
+		}
+		#if sys
+		else if (resource is String)
+		{
+			return __getCodecFromInput(File.read(cast resource, true));
+		}
+		else if (resource is FileInput)
+		{
+			cast(resource, FileInput).seek(0, sys.io.FileSeek.SeekBegin);
+			return __getCodecFromInput(cast resource);
+		}
+		#end
+		else if (resource is Input)
+		{
+			return __getCodecFromInput(cast resource);
+		}
+		return null;
+	}
+
 	// Get & Set Methods
 	@:noCompletion private function get_src():Dynamic
 	{
@@ -475,4 +677,23 @@ class AudioBuffer
 		return __srcCustom = value;
 		#end
 	}
+	@:noCompletion private static function __getALFormat(bitsPerSample:Int, channels:Int):Int
+	{
+		// 32 bits per sample enums doesnt seem to work...
+		#if (lime_openal && !macro)
+		if (channels > 2 && AudioManager.__moreFormatsSupported) {
+			if (channels == 3) return bitsPerSample == 32 ? AL.FORMAT_REAR32 : (bitsPerSample == 16 ? AL.FORMAT_REAR16 : AL.FORMAT_REAR8);
+			else if (channels == 4) return bitsPerSample == 32 ? AL.FORMAT_QUAD32 : (bitsPerSample == 16 ? AL.FORMAT_QUAD16 : AL.FORMAT_QUAD8);
+			else if (channels == 6) return bitsPerSample == 32 ? AL.FORMAT_51CHN32 : (bitsPerSample == 16 ? AL.FORMAT_51CHN16 : AL.FORMAT_51CHN8);
+			else if (channels == 7) return bitsPerSample == 32 ? AL.FORMAT_61CHN32 : (bitsPerSample == 16 ? AL.FORMAT_61CHN16 : AL.FORMAT_61CHN8);
+			else if (channels == 8) return bitsPerSample == 32 ? AL.FORMAT_71CHN32 : (bitsPerSample == 16 ? AL.FORMAT_71CHN16 : AL.FORMAT_71CHN8);
+			else return 0;
+		}
+		else if (bitsPerSample == 32) return channels == 2 ? AL.FORMAT_STEREO32 : channels == 1 ? AL.FORMAT_MONO32 : 0;
+		else if (channels == 2) return bitsPerSample == 16 ? AL.FORMAT_STEREO16 : bitsPerSample == 8 ? AL.FORMAT_STEREO8 : 0;
+		else if (channels == 1) return bitsPerSample == 16 ? AL.FORMAT_MONO16 : bitsPerSample == 8 ? AL.FORMAT_MONO8 : 0;
+		#end
+		return 0;
+	}
 }
+

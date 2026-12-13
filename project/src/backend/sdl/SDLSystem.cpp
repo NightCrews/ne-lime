@@ -1,48 +1,15 @@
 #include <graphics/PixelFormat.h>
 #include <math/Rectangle.h>
 #include <system/Clipboard.h>
-#include <system/Display.h>
 #include <system/DisplayMode.h>
 #include <system/JNI.h>
 #include <system/System.h>
 
-#ifdef HX_MACOS
-#include <CoreFoundation/CoreFoundation.h>
-#endif
+#include <SDL3/SDL.h>
 
-#ifdef HX_WINDOWS
-#include <shlobj.h>
-#include <stdio.h>
-//#include <io.h>
-//#include <fcntl.h>
-#ifdef __MINGW32__
-#ifndef CSIDL_MYDOCUMENTS
-#define CSIDL_MYDOCUMENTS CSIDL_PERSONAL
-#endif
-#ifndef SHGFP_TYPE_CURRENT
-#define SHGFP_TYPE_CURRENT 0
-#endif
-#endif
-#if UNICODE
-#define WIN_StringToUTF8(S) SDL_iconv_string("UTF-8", "UTF-16LE", (char *)(S), (SDL_wcslen(S)+1)*sizeof(WCHAR))
-#define WIN_UTF8ToString(S) (WCHAR *)SDL_iconv_string("UTF-16LE", "UTF-8", (char *)(S), SDL_strlen(S)+1)
-#else
-#define WIN_StringToUTF8(S) SDL_iconv_string("UTF-8", "ASCII", (char *)(S), (SDL_strlen(S)+1))
-#define WIN_UTF8ToString(S) SDL_iconv_string("ASCII", "UTF-8", (char *)(S), SDL_strlen(S)+1)
-#endif
-#endif
-
-#ifdef ANDROID
-#include <android/asset_manager_jni.h>
-#endif
-
-#include <SDL.h>
 #include <string>
-
 #include <locale>
 #include <codecvt>
-
-using wstring_convert = std::wstring_convert<std::codecvt_utf8<wchar_t>>;
 
 
 namespace lime {
@@ -64,7 +31,13 @@ namespace lime {
 
 	const char* Clipboard::GetText () {
 
-		return SDL_GetClipboardText ();
+		System::GCEnterBlocking ();
+
+		char* text = (char*)SDL_GetClipboardText ();
+
+		System::GCExitBlocking ();
+
+		return text;
 
 	}
 
@@ -78,7 +51,7 @@ namespace lime {
 
 	bool Clipboard::SetText (const char* text) {
 
-		return (SDL_SetClipboardText (text) == 0);
+		return (SDL_SetClipboardText (text));
 
 	}
 
@@ -86,7 +59,7 @@ namespace lime {
 	void *JNI::GetEnv () {
 
 		#ifdef ANDROID
-		return SDL_AndroidGetJNIEnv ();
+		return SDL_GetAndroidJNIEnv ();
 		#else
 		return 0;
 		#endif
@@ -96,193 +69,50 @@ namespace lime {
 
 	bool System::GetAllowScreenTimeout () {
 
-		return SDL_IsScreenSaverEnabled ();
+		return SDL_ScreenSaverEnabled ();
 
 	}
 
 
 	std::wstring* System::GetDirectory (SystemDirectory type, const char* company, const char* title) {
 
-		std::wstring* result = 0;
+		char* result = nullptr;
+
 		System::GCEnterBlocking ();
 
 		switch (type) {
 
 			case APPLICATION: {
 
-				char* path = SDL_GetBasePath ();
-
-				if (path != nullptr) {
-
-					wstring_convert converter;
-					result = new std::wstring (converter.from_bytes(path));
-					SDL_free (path);
-
-				}
-
+				result = SDL_strdup (SDL_GetBasePath ());
 				break;
 
 			}
 
 			case APPLICATION_STORAGE: {
 
-				char* path = SDL_GetPrefPath (company, title);
-
-				if (path != nullptr) {
-
-        			wstring_convert converter;
-					result = new std::wstring (converter.from_bytes(path));
-					SDL_free (path);
-
-				}
-
+				result = SDL_GetPrefPath (company, title);
 				break;
 
 			}
 
 			case DESKTOP: {
 
-				#if defined (HX_WINRT)
-
-				Windows::Storage::StorageFolder^ folder = Windows::Storage::KnownFolders::HomeGroup;
-				result = new std::wstring (folder->Path->Data ());
-
-				#elif defined (HX_WINDOWS)
-
-				WCHAR folderPath[MAX_PATH] = L"";
-				SHGetFolderPathW (NULL, CSIDL_DESKTOPDIRECTORY, NULL, SHGFP_TYPE_CURRENT, folderPath);
-				result = new std::wstring (folderPath);
-
-				#elif defined (IPHONE)
-
-				result = System::GetIOSDirectory (type);
-
-				#elif !defined (ANDROID)
-
-				char const* home = getenv ("HOME");
-
-				if (home != NULL) {
-
-					std::string path = std::string (home) + std::string ("/Desktop");
-					wstring_convert converter;
-					result = new std::wstring (converter.from_bytes(path));
-
-				}
-
-				#endif
+				result = SDL_strdup (SDL_GetUserFolder (SDL_FOLDER_DESKTOP));
 				break;
 
 			}
 
 			case DOCUMENTS: {
 
-				#if defined (HX_WINRT)
-
-				Windows::Storage::StorageFolder^ folder = Windows::Storage::KnownFolders::DocumentsLibrary;
-				result = new std::wstring (folder->Path->Data ());
-
-				#elif defined (HX_WINDOWS)
-
-				WCHAR folderPath[MAX_PATH] = L"";
-				SHGetFolderPathW (NULL, CSIDL_MYDOCUMENTS, NULL, SHGFP_TYPE_CURRENT, folderPath);
-				result = new std::wstring (folderPath);
-
-				#elif defined (IPHONE)
-
-				result = System::GetIOSDirectory (type);
-
-				#elif defined (ANDROID)
-
-				result = new std::wstring (L"/mnt/sdcard/Documents");
-
-				#else
-
-				char const* home = getenv ("HOME");
-
-				if (home != NULL) {
-
-					std::string path = std::string (home) + std::string ("/Documents");
-					wstring_convert converter;
-					result = new std::wstring (converter.from_bytes(path));
-
-				}
-
-				#endif
-				break;
-
-			}
-
-			case FONTS: {
-
-				#if defined (HX_WINRT)
-
-				// TODO
-
-				#elif defined (HX_WINDOWS)
-
-				WCHAR folderPath[MAX_PATH] = L"";
-				SHGetFolderPathW (NULL, CSIDL_FONTS, NULL, SHGFP_TYPE_CURRENT, folderPath);
-				result = new std::wstring (folderPath);
-
-				#elif defined (HX_MACOS)
-
-				result = new std::wstring (L"/Library/Fonts");
-
-				#elif defined (IPHONE)
-
-				result = new std::wstring (L"/System/Library/Fonts");
-
-				#elif defined (ANDROID)
-
-				result = new std::wstring (L"/system/fonts");
-
-				#elif defined (BLACKBERRY)
-
-				result = new std::wstring (L"/usr/fonts/font_repository/monotype");
-
-				#else
-
-				result = new std::wstring (L"/usr/share/fonts/truetype");
-
-				#endif
+				result = SDL_strdup (SDL_GetUserFolder (SDL_FOLDER_DOCUMENTS));
 				break;
 
 			}
 
 			case USER: {
 
-				#if defined (HX_WINRT)
-
-				Windows::Storage::StorageFolder^ folder = Windows::Storage::ApplicationData::Current->RoamingFolder;
-				result = new std::wstring (folder->Path->Data ());
-
-				#elif defined (HX_WINDOWS)
-
-				WCHAR folderPath[MAX_PATH] = L"";
-				SHGetFolderPathW (NULL, CSIDL_PROFILE, NULL, SHGFP_TYPE_CURRENT, folderPath);
-				result = new std::wstring (folderPath);
-
-				#elif defined (IPHONE)
-
-				result = System::GetIOSDirectory (type);
-
-				#elif defined (ANDROID)
-
-				result = new std::wstring (L"/mnt/sdcard");
-
-				#else
-
-				char const* home = getenv ("HOME");
-
-				if (home != NULL) {
-
-					std::string path = std::string (home);
-					wstring_convert converter;
-					result = new std::wstring (converter.from_bytes(path));
-
-				}
-
-				#endif
+				result = SDL_strdup (SDL_GetUserFolder (SDL_FOLDER_HOME));
 				break;
 
 			}
@@ -290,12 +120,25 @@ namespace lime {
 		}
 
 		System::GCExitBlocking ();
-		return result;
+
+		if (result == nullptr) return nullptr;
+
+		int wlen = MultiByteToWideChar (CP_UTF8, 0, result, -1, nullptr, 0);
+		wchar_t* wbuf = new wchar_t[wlen];
+		MultiByteToWideChar (CP_UTF8, 0, result, -1, wbuf, wlen);
+		std::wstring* wresult = new std::wstring (wbuf);
+		delete[] wbuf;
+		SDL_free (result);
+
+		return wresult;
 
 	}
 
 
 	void* System::GetDisplay (bool useCFFIValue, int id) {
+
+		if (id == 0)
+			id = SDL_GetPrimaryDisplay();
 
 		if (useCFFIValue) {
 
@@ -316,46 +159,57 @@ namespace lime {
 
 			}
 
-			int numDisplays = GetNumDisplays ();
-
-			if (id < 0 || id >= numDisplays) {
+			const char* displayName = SDL_GetDisplayName (id);
+			if (displayName == NULL) {
 
 				return alloc_null ();
 
 			}
 
 			value display = alloc_empty_object ();
-			alloc_field (display, id_name, alloc_string (SDL_GetDisplayName (id)));
+			alloc_field (display, id_name, alloc_string (displayName));
 
 			SDL_Rect bounds = { 0, 0, 0, 0 };
 			SDL_GetDisplayBounds (id, &bounds);
 			alloc_field (display, id_bounds, Rectangle (bounds.x, bounds.y, bounds.w, bounds.h).Value ());
 
-			Rectangle safeAreaInsets;
-			Display::GetSafeAreaInsets(id, &safeAreaInsets);
-			alloc_field (display, id_safeArea,
-				Rectangle (bounds.x + safeAreaInsets.x,
-					bounds.y + safeAreaInsets.y,
-					bounds.w - safeAreaInsets.x - safeAreaInsets.width,
-					bounds.h - safeAreaInsets.y - safeAreaInsets.height).Value ());
+			SDL_Rect usable = { 0, 0, 0, 0 };
+			SDL_GetDisplayUsableBounds(id, &usable);
+			alloc_field(display, id_safeArea, Rectangle (usable.x, usable.y, usable.w, usable.h).Value ());
 
-			float dpi = 72.0;
+			const SDL_DisplayMode *displayMode = SDL_GetDesktopDisplayMode (id);
+
+			float dpi = 72.0f;
+
 			#ifndef EMSCRIPTEN
-			SDL_GetDisplayDPI (id, &dpi, NULL, NULL);
+
+			float pixelDensity = displayMode ? displayMode->pixel_density : 1.0f;
+
+			float contentScale = SDL_GetDisplayContentScale (id);
+
+			if (contentScale == 0.0f) {
+
+				contentScale = 1.0f;
+
+			}
+
+			#if defined (ANDROID) || defined (__IPHONEOS__)
+			dpi = pixelDensity * contentScale * 160.0f;
+			#else
+			dpi = pixelDensity * contentScale * 96.0f;
 			#endif
+
+			#endif
+
 			alloc_field (display, id_dpi, alloc_float (dpi));
 
-			SDL_DisplayOrientation orientation = SDL_GetDisplayOrientation(id);
-			alloc_field (display, id_orientation, alloc_int (orientation));
+			alloc_field (display, id_orientation, alloc_int ((int) SDL_GetCurrentDisplayOrientation (id)));
 
-			SDL_DisplayMode displayMode = { SDL_PIXELFORMAT_UNKNOWN, 0, 0, 0, 0 };
 			DisplayMode mode;
 
-			SDL_GetDesktopDisplayMode (id, &displayMode);
+			mode.height = displayMode->h;
 
-			mode.height = displayMode.h;
-
-			switch (displayMode.format) {
+			switch (displayMode->format) {
 
 				case SDL_PIXELFORMAT_ARGB8888:
 
@@ -374,21 +228,22 @@ namespace lime {
 
 			}
 
-			mode.refreshRate = displayMode.refresh_rate;
-			mode.width = displayMode.w;
+			mode.refreshRate = displayMode->refresh_rate;
+			mode.width = displayMode->w;
 
 			alloc_field (display, id_currentMode, (value)mode.Value ());
 
-			int numDisplayModes = SDL_GetNumDisplayModes (id);
+			int numDisplayModes;
+			SDL_DisplayMode **displayModes = SDL_GetFullscreenDisplayModes (id, &numDisplayModes);
 			value supportedModes = alloc_array (numDisplayModes);
 
 			for (int i = 0; i < numDisplayModes; i++) {
 
-				SDL_GetDisplayMode (id, i, &displayMode);
+				const SDL_DisplayMode *sdlDisplayMode = displayModes[i];
 
-				mode.height = displayMode.h;
+				mode.height = sdlDisplayMode->h;
 
-				switch (displayMode.format) {
+				switch (sdlDisplayMode->format) {
 
 					case SDL_PIXELFORMAT_ARGB8888:
 
@@ -407,8 +262,8 @@ namespace lime {
 
 				}
 
-				mode.refreshRate = displayMode.refresh_rate;
-				mode.width = displayMode.w;
+				mode.refreshRate = sdlDisplayMode->refresh_rate;
+				mode.width = sdlDisplayMode->w;
 
 				val_array_set_i (supportedModes, i, (value)mode.Value ());
 
@@ -433,9 +288,8 @@ namespace lime {
 			const int id_x = hl_hash_utf8 ("x");
 			const int id_y = hl_hash_utf8 ("y");
 
-			int numDisplays = GetNumDisplays ();
-
-			if (id < 0 || id >= numDisplays) {
+			const char* displayName = SDL_GetDisplayName (id);
+			if (displayName == NULL) {
 
 				return 0;
 
@@ -443,7 +297,6 @@ namespace lime {
 
 			vdynamic* display = (vdynamic*)hl_alloc_dynobj ();
 
-			const char* displayName = SDL_GetDisplayName (id);
 			char* _displayName = (char*)malloc(strlen(displayName) + 1);
 			strcpy (_displayName, displayName);
 			hl_dyn_setp (display, id_name, &hlt_bytes, _displayName);
@@ -451,7 +304,6 @@ namespace lime {
 			SDL_Rect bounds = { 0, 0, 0, 0 };
 			SDL_GetDisplayBounds (id, &bounds);
 
-			////
 			vdynamic* _bounds = (vdynamic*)hl_alloc_dynobj ();
 			hl_dyn_seti (_bounds, id_x, &hlt_i32, bounds.x);
 			hl_dyn_seti (_bounds, id_y, &hlt_i32, bounds.y);
@@ -460,36 +312,50 @@ namespace lime {
 
 			hl_dyn_setp (display, id_bounds, &hlt_dynobj, _bounds);
 
+			SDL_Rect usable = { 0, 0, 0, 0 };
+			SDL_GetDisplayUsableBounds(id, &usable);
 
-			Rectangle safeAreaInsets;
-			Display::GetSafeAreaInsets(id, &safeAreaInsets);
+			vdynamic* _usable = (vdynamic*)hl_alloc_dynobj ();
+			hl_dyn_seti (_usable, id_x, &hlt_i32, usable.x);
+			hl_dyn_seti (_usable, id_y, &hlt_i32, usable.y);
+			hl_dyn_seti (_usable, id_width, &hlt_i32, usable.w);
+			hl_dyn_seti (_usable, id_height, &hlt_i32, usable.h);
 
-			vdynamic* _safeArea = (vdynamic*)hl_alloc_dynobj ();
-			hl_dyn_seti (_safeArea, id_x, &hlt_i32, bounds.x + safeAreaInsets.x);
-			hl_dyn_seti (_safeArea, id_y, &hlt_i32, bounds.y + safeAreaInsets.y);
-			hl_dyn_seti (_safeArea, id_width, &hlt_i32, bounds.w - safeAreaInsets.x - safeAreaInsets.width);
-			hl_dyn_seti (_safeArea, id_height, &hlt_i32, bounds.h - safeAreaInsets.y - safeAreaInsets.height);
+			hl_dyn_setp (display, id_safeArea, &hlt_dynobj, _usable);
 
-			hl_dyn_setp (display, id_safeArea, &hlt_dynobj, _safeArea);
+			const SDL_DisplayMode *displayMode = SDL_GetDesktopDisplayMode (id);
 
+			float dpi = 72.0f;
 
-			float dpi = 72.0;
 			#ifndef EMSCRIPTEN
-			SDL_GetDisplayDPI (id, &dpi, NULL, NULL);
+
+			float pixelDensity = displayMode ? displayMode->pixel_density : 1.0f;
+
+			float contentScale = SDL_GetDisplayContentScale (id);
+
+			if (contentScale == 0.0f) {
+
+				contentScale = 1.0f;
+
+			}
+
+			#if defined (ANDROID) || defined (__IPHONEOS__)
+			dpi = pixelDensity * contentScale * 160.0f;
+			#else
+			dpi = pixelDensity * contentScale * 96.0f;
 			#endif
+
+			#endif
+
 			hl_dyn_setf (display, id_dpi, dpi);
 
-			SDL_DisplayOrientation orientation = SDL_GetDisplayOrientation(id);
-			hl_dyn_seti (display, id_orientation, &hlt_i32, orientation);
+			hl_dyn_seti (display, id_orientation, &hlt_i32, (int) SDL_GetCurrentDisplayOrientation (id));
 
-			SDL_DisplayMode displayMode = { SDL_PIXELFORMAT_UNKNOWN, 0, 0, 0, 0 };
 			DisplayMode mode;
 
-			SDL_GetDesktopDisplayMode (id, &displayMode);
+			mode.height = displayMode->h;
 
-			mode.height = displayMode.h;
-
-			switch (displayMode.format) {
+			switch (displayMode->format) {
 
 				case SDL_PIXELFORMAT_ARGB8888:
 
@@ -508,8 +374,8 @@ namespace lime {
 
 			}
 
-			mode.refreshRate = displayMode.refresh_rate;
-			mode.width = displayMode.w;
+			mode.refreshRate = displayMode->refresh_rate;
+			mode.width = displayMode->w;
 
 			vdynamic* _displayMode = (vdynamic*)hl_alloc_dynobj ();
 			hl_dyn_seti (_displayMode, id_height, &hlt_i32, mode.height);
@@ -518,18 +384,19 @@ namespace lime {
 			hl_dyn_seti (_displayMode, id_width, &hlt_i32, mode.width);
 			hl_dyn_setp (display, id_currentMode, &hlt_dynobj, _displayMode);
 
-			int numDisplayModes = SDL_GetNumDisplayModes (id);
+			int numDisplayModes;
+			SDL_DisplayMode **displayModes = SDL_GetFullscreenDisplayModes (id, &numDisplayModes);
 
 			hl_varray* supportedModes = (hl_varray*)hl_alloc_array (&hlt_dynobj, numDisplayModes);
 			vdynamic** supportedModesData = hl_aptr (supportedModes, vdynamic*);
 
 			for (int i = 0; i < numDisplayModes; i++) {
 
-				SDL_GetDisplayMode (id, i, &displayMode);
+				const SDL_DisplayMode *sdlDisplayMode = displayModes[i];
 
-				mode.height = displayMode.h;
+				mode.height = sdlDisplayMode->h;
 
-				switch (displayMode.format) {
+				switch (sdlDisplayMode->format) {
 
 					case SDL_PIXELFORMAT_ARGB8888:
 
@@ -548,8 +415,8 @@ namespace lime {
 
 				}
 
-				mode.refreshRate = displayMode.refresh_rate;
-				mode.width = displayMode.w;
+				mode.refreshRate = sdlDisplayMode->refresh_rate;
+				mode.width = sdlDisplayMode->w;
 
 				vdynamic* _displayMode = (vdynamic*)hl_alloc_dynobj ();
 				hl_dyn_seti (_displayMode, id_height, &hlt_i32, mode.height);
@@ -569,16 +436,70 @@ namespace lime {
 	}
 
 
-	int System::GetNumDisplays () {
+	int System::GetFirstGyroscopeSensorId () {
 
-		return SDL_GetNumVideoDisplays ();
+		int count = 0;
+
+		SDL_SensorID *sensors = SDL_GetSensors (&count);
+
+		if (!sensors)
+			return -1;
+
+		for (int i = 0; i < count; i++)
+		{
+			if (SDL_GetSensorTypeForID (sensors[i]) == SDL_SENSOR_GYRO) {
+
+				SDL_free (sensors);
+				return sensors[i];
+
+			}
+
+		}
+
+		SDL_free (sensors);
+		return -1;
+
+	}
+
+
+	int System::GetFirstAccelerometerSensorId () {
+
+		int count = 0;
+
+		SDL_SensorID *sensors = SDL_GetSensors(&count);
+
+		if (!sensors)
+			return -1;
+
+		for (int i = 0; i < count; i++) {
+
+			if (SDL_GetSensorTypeForID(sensors[i]) == SDL_SENSOR_ACCEL) {
+
+				SDL_free(sensors);
+				return sensors[i];
+
+			}
+
+		}
+
+		SDL_free (sensors);
+		return -1;
+
+	}
+
+
+	int System::GetNumDisplays () {
+		int numDisplays;
+		SDL_DisplayID * displays = SDL_GetDisplays(&numDisplays);
+		SDL_free(displays);
+		return numDisplays;
 
 	}
 
 
 	double System::GetTimer () {
 
-		return SDL_GetTicks ();
+		return SDL_GetTicksNS ();
 
 	}
 
@@ -600,77 +521,53 @@ namespace lime {
 	}
 
 
-	FILE* FILE_HANDLE::getFile () {
+	const char* System::GetHint (const char* key) {
 
-		#ifndef HX_WINDOWS
+		std::string hintKey (key);
 
-		switch (((SDL_RWops*)handle)->type) {
+		if (hintKey.rfind ("SDL_", 0) != 0) {
 
-			case SDL_RWOPS_STDFILE:
-			{
-				#ifdef HAVE_STDIO_H
-				return ((SDL_RWops*)handle)->hidden.stdio.fp;
-				#else
-				#error Lime requires HAVE_STDIO_H
-				#endif
-			}
-			case SDL_RWOPS_JNIFILE:
-			{
-				#ifdef ANDROID
-				System::GCEnterBlocking ();
-				int fd;
-				off_t outStart;
-				off_t outLength;
-				fd = AAsset_openFileDescriptor ((AAsset*)(((SDL_RWops*)handle)->hidden.androidio.asset), &outStart, &outLength);
-				FILE* file = ::fdopen (fd, "rb");
-				::fseek (file, outStart, 0);
-				System::GCExitBlocking ();
-				return file;
-				#endif
-			}
+			hintKey = "SDL_" + hintKey;
 
 		}
 
-		return NULL;
+		const char* hint = SDL_GetHint (hintKey.c_str ());
 
-		#else
+		if (!hint) {
 
-		return (FILE*)handle;
+			return nullptr;
 
-		#endif
+		}
+
+		return hint;
+
+	}
+
+	void System::SetHint (const char* key, const char* value) {
+
+		std::string hintKey (key);
+
+		if (hintKey.rfind ("SDL_", 0) != 0) {
+
+			hintKey = "SDL_" + hintKey;
+
+		}
+
+		SDL_SetHint (hintKey.c_str (), value);
 
 	}
 
 
-	int FILE_HANDLE::getLength () {
+	void System::OpenFile (const char* path) {
 
-		#ifndef HX_WINDOWS
-
-		System::GCEnterBlocking ();
-		int size = SDL_RWsize (((SDL_RWops*)handle));
-		System::GCExitBlocking ();
-		return size;
-
-		#else
-
-		return 0;
-
-		#endif
+		OpenURL (path, NULL);
 
 	}
 
 
-	bool FILE_HANDLE::isFile () {
+	void System::OpenURL (const char* url, const char* target) {
 
-		#ifndef HX_WINDOWS
-
-		return ((SDL_RWops*)handle)->type == SDL_RWOPS_STDFILE;
-
-		#else
-
-		return true;
-
-		#endif
+		SDL_OpenURL (url);
 
 	}
 
@@ -906,6 +803,35 @@ namespace lime {
 
 		System::GCExitBlocking ();
 		return nmem;
+
+	}
+
+
+	FILE* FILE_HANDLE::getFile () {
+
+		return (FILE*)handle;
+
+	}
+
+
+	int FILE_HANDLE::getLength () {
+
+		FILE* file = (FILE*)handle;
+		if (!file) return 0;
+
+		long position = ftell (file);
+		fseek (file, 0, SEEK_END);
+		long length = ftell (file);
+		fseek (file, position, SEEK_SET);
+
+		return (int)length;
+
+	}
+
+
+	bool FILE_HANDLE::isFile () {
+
+		return handle != nullptr;
 
 	}
 

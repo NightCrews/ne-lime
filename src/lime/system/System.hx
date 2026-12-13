@@ -332,7 +332,9 @@ class System
 		#elseif ((js && !nodejs) || electron)
 		return Std.int(Browser.window.performance.now());
 		#elseif (lime_cffi && !macro)
-		return cast NativeCFFI.lime_system_get_timer();
+		// The native backend returns nanoseconds (same as CodenameEngine's),
+		// so convert to milliseconds like CNE's getTimer() does.
+		return Std.int(NativeCFFI.lime_system_get_timer() / 1e+6);
 		#elseif cpp
 		return Std.int(untyped __global__.__time_stamp() * 1000);
 		#elseif sys
@@ -358,6 +360,33 @@ class System
 
 		In a web browser, opens a URL with target `_blank`.
 	**/
+	/**
+	 * Gets an SDL hint value. If the key doesn't start with `SDL_`, that prefix is added.
+	 */
+	public static function getHint(key:String):String
+	{
+		if (key != null)
+		{
+			#if (lime_cffi && !macro)
+			return CFFI.stringValue(NativeCFFI.lime_system_get_hint(key));
+			#end
+		}
+
+		return null;
+	}
+
+	/**
+	 * Sets an SDL hint value. If the key doesn't start with `SDL_`, that prefix is added.
+	 */
+	public static function setHint(key:String, value:String):Void
+	{
+		if (key != null && value != null)
+		{
+			#if (lime_cffi && !macro)
+			NativeCFFI.lime_system_set_hint(key, value);
+			#end
+		}
+	}
 	public static function openFile(path:String):Void
 	{
 		if (path != null)

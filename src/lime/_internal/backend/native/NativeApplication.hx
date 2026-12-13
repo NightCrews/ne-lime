@@ -214,9 +214,23 @@ class NativeApplication
 
 	private function handleDropEvent():Void
 	{
-		for (window in parent.windows)
+		var window = #if mobile parent.window #else parent.__windowByID.get(dropEventInfo.windowID) #end;
+
+		if (window != null)
 		{
-			window.onDropFile.dispatch(CFFI.stringValue(dropEventInfo.file));
+			switch (dropEventInfo.type)
+			{
+				case DROP_FILE:
+					window.onDropFile.dispatch(CFFI.stringValue(dropEventInfo.data), CFFI.stringValue(dropEventInfo.source), dropEventInfo.x, dropEventInfo.y);
+				case DROP_TEXT:
+					window.onDropText.dispatch(CFFI.stringValue(dropEventInfo.data), CFFI.stringValue(dropEventInfo.source), dropEventInfo.x, dropEventInfo.y);
+				case DROP_BEGIN:
+					window.onDropBegin.dispatch();
+				case DROP_COMPLETE:
+					window.onDropComplete.dispatch(dropEventInfo.x, dropEventInfo.y);
+				case DROP_POSITION:
+					window.onDropPosition.dispatch(dropEventInfo.x, dropEventInfo.y);
+			}
 		}
 	}
 
@@ -226,15 +240,15 @@ class NativeApplication
 		{
 			case AXIS_MOVE:
 				var gamepad = Gamepad.devices.get(gamepadEventInfo.id);
-				if (gamepad != null) gamepad.onAxisMove.dispatch(gamepadEventInfo.axis, gamepadEventInfo.axisValue);
+				if (gamepad != null) { gamepad.onAxisMove.dispatch(gamepadEventInfo.axis, gamepadEventInfo.axisValue); gamepad.onAxisMovePrecise.dispatch(gamepadEventInfo.axis, gamepadEventInfo.axisValue, haxe.Int64.fromFloat(gamepadEventInfo.timestamp)); }
 
 			case BUTTON_DOWN:
 				var gamepad = Gamepad.devices.get(gamepadEventInfo.id);
-				if (gamepad != null) gamepad.onButtonDown.dispatch(gamepadEventInfo.button);
+				if (gamepad != null) { gamepad.onButtonDown.dispatch(gamepadEventInfo.button); gamepad.onButtonDownPrecise.dispatch(gamepadEventInfo.button, haxe.Int64.fromFloat(gamepadEventInfo.timestamp)); }
 
 			case BUTTON_UP:
 				var gamepad = Gamepad.devices.get(gamepadEventInfo.id);
-				if (gamepad != null) gamepad.onButtonUp.dispatch(gamepadEventInfo.button);
+				if (gamepad != null) { gamepad.onButtonUp.dispatch(gamepadEventInfo.button); gamepad.onButtonUpPrecise.dispatch(gamepadEventInfo.button, haxe.Int64.fromFloat(gamepadEventInfo.timestamp)); }
 
 			case CONNECT:
 				Gamepad.__connect(gamepadEventInfo.id);
@@ -289,9 +303,11 @@ class NativeApplication
 			{
 				case KEY_DOWN:
 					window.onKeyDown.dispatch(keyCode, modifier);
+					window.onKeyDownPrecise.dispatch(keyCode, modifier, haxe.Int64.fromFloat(keyEventInfo.timestamp));
 
 				case KEY_UP:
 					window.onKeyUp.dispatch(keyCode, modifier);
+					window.onKeyUpPrecise.dispatch(keyCode, modifier, haxe.Int64.fromFloat(keyEventInfo.timestamp));
 			}
 
 			#if (windows || linux)
@@ -720,24 +736,36 @@ class NativeApplication
 
 @:keep /*private*/ class DropEventInfo
 {
-	public var file:#if hl hl.Bytes #else String #end;
+	public var data:#if hl hl.Bytes #else String #end;
+	public var source:#if hl hl.Bytes #else String #end;
+	public var windowID:Int;
+	public var x:Float;
+	public var y:Float;
 	public var type:DropEventType;
 
-	public function new(type:DropEventType = null, file = null)
+	public function new(type:DropEventType = null, data = null, source = null, windowID:Int = 0, x:Float = 0, y:Float = 0)
 	{
 		this.type = type;
-		this.file = file;
+		this.data = data;
+		this.source = source;
+		this.windowID = windowID;
+		this.x = x;
+		this.y = y;
 	}
 
 	public function clone():DropEventInfo
 	{
-		return new DropEventInfo(type, file);
+		return new DropEventInfo(type, data, source, windowID, x, y);
 	}
 }
 
 #if (haxe_ver >= 4.0) private enum #else @:enum private #end abstract DropEventType(Int)
 {
 	var DROP_FILE = 0;
+	var DROP_TEXT = 1;
+	var DROP_BEGIN = 2;
+	var DROP_COMPLETE = 3;
+	var DROP_POSITION = 4;
 }
 
 @:keep /*private*/ class GamepadEventInfo
@@ -747,6 +775,7 @@ class NativeApplication
 	public var id:Int;
 	public var type:GamepadEventType;
 	public var axisValue:Float;
+	public var timestamp:Float;
 
 	public function new(type:GamepadEventType = null, id:Int = 0, button:Int = 0, axis:Int = 0, value:Float = 0)
 	{
@@ -814,6 +843,7 @@ class NativeApplication
 	public var modifier:Int;
 	public var type:KeyEventType;
 	public var windowID:Int;
+	public var timestamp:Float;
 
 	public function new(type:KeyEventType = null, windowID:Int = 0, keyCode:Float = 0, modifier:Int = 0)
 	{

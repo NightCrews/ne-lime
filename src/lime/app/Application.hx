@@ -175,6 +175,7 @@ class Application extends Module
 		@param	value	The axis value (between 0 and 1)
 	**/
 	public function onGamepadAxisMove(gamepad:Gamepad, axis:GamepadAxis, value:Float):Void {}
+	public function onGamepadAxisMovePrecise(gamepad:Gamepad, axis:GamepadAxis, value:Float, timestamp:haxe.Int64):Void {}
 
 	/**
 		Called when a gamepad button down event is fired
@@ -182,6 +183,7 @@ class Application extends Module
 		@param	button	The button that was pressed
 	**/
 	public function onGamepadButtonDown(gamepad:Gamepad, button:GamepadButton):Void {}
+	public function onGamepadButtonDownPrecise(gamepad:Gamepad, button:GamepadButton, timestamp:haxe.Int64):Void {}
 
 	/**
 		Called when a gamepad button up event is fired
@@ -189,6 +191,7 @@ class Application extends Module
 		@param	button	The button that was released
 	**/
 	public function onGamepadButtonUp(gamepad:Gamepad, button:GamepadButton):Void {}
+	public function onGamepadButtonUpPrecise(gamepad:Gamepad, button:GamepadButton, timestamp:haxe.Int64):Void {}
 
 	/**
 		Called when a gamepad is connected
@@ -250,6 +253,7 @@ class Application extends Module
 		@param	modifier	The modifier of the key that was pressed
 	**/
 	public function onKeyDown(keyCode:KeyCode, modifier:KeyModifier):Void {}
+	public function onKeyDownPrecise(keyCode:KeyCode, modifier:KeyModifier, timestamp:haxe.Int64):Void {}
 
 	/**
 		Called when a key up event is fired on the primary window
@@ -257,6 +261,7 @@ class Application extends Module
 		@param	modifier	The modifier of the key that was released
 	**/
 	public function onKeyUp(keyCode:KeyCode, modifier:KeyModifier):Void {}
+	public function onKeyUpPrecise(keyCode:KeyCode, modifier:KeyModifier, timestamp:haxe.Int64):Void {}
 
 	/**
 		Called when the module is exiting
@@ -385,7 +390,11 @@ class Application extends Module
 	/**
 		Called when a window drop file event is fired on the primary window
 	**/
-	public function onWindowDropFile(file:String):Void {}
+	public function onWindowDropFile(data:String, source:String, x:Float, y:Float):Void {}
+	public function onWindowDropText(data:String, source:String, x:Float, y:Float):Void {}
+	public function onWindowDropBegin():Void {}
+	public function onWindowDropComplete(x:Float, y:Float):Void {}
+	public function onWindowDropPosition(x:Float, y:Float):Void {}
 
 	/**
 		Called when a window enter event is fired on the primary window

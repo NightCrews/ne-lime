@@ -161,6 +161,27 @@ class WorkOutput
 		}
 	}
 
+	private function sendUncaughtError(message:#if (haxe_ver >= 4.1) haxe.Exception #else Dynamic #end):Void
+	{
+		if (!__jobComplete.value)
+		{
+			__jobComplete.value = true;
+
+			sendThreadEvent({event: UNCAUGHT_ERROR, message: message, jobID: activeJob.id});
+		}
+	}
+
+	private inline function sendThreadEvent(event:ThreadEvent, transferList:Array<Transferable> = null):Void
+	{
+		#if (lime_threads && html5)
+		if (Thread.current().isWorker())
+		{
+			Thread.returnMessage(event, transferList);
+		}
+		else
+		#end
+		__jobOutput.add(event);
+	}
 	private inline function resetJobProgress():Void
 	{
 		__jobComplete.value = false;
@@ -328,15 +349,26 @@ class JobData
 	@:allow(lime.system.WorkOutput)
 	public var duration(default, null):Float = 0;
 
-	@:allow(lime.system.WorkOutput)
-	private var startTime:Float = 0;
+	public var started(get, never):Bool;
 
 	@:allow(lime.system.WorkOutput)
-	private inline function new(doWork:WorkFunction<State->WorkOutput->Void>, state:State)
+	private var startTime:Float = -1;
+
+	@:allow(lime.system.WorkOutput)
+	private inline function new(doWork:WorkFunction<State->WorkOutput->Void>, state:State, ?id:Int)
 	{
-		id = nextID++;
+		this.id = id != null ? id : nextID++;
+		if (this.id == -1)
+		{
+			throw "All job IDs have been used!";
+		}
 		this.doWork = doWork;
 		this.state = state;
+	}
+
+	private inline function get_started():Bool
+	{
+		return startTime >= 0;
 	}
 }
 
@@ -347,9 +379,11 @@ class JobData
 	var COMPLETE = "COMPLETE";
 	var ERROR = "ERROR";
 	var PROGRESS = "PROGRESS";
+	var UNCAUGHT_ERROR = "UNCAUGHT_ERROR";
 
 	// Commands sent from the main thread to a worker thread
 	var WORK = "WORK";
+	var IDLE = "IDLE";
 	var CANCEL = "CANCEL";
 	var EXIT = "EXIT";
 }
@@ -360,6 +394,15 @@ typedef ThreadEvent =
 	@:optional var message:Dynamic;
 	@:optional var job:JobData;
 	@:optional var jobID:Int;
+
+	/**
+		Required when a worker thread reports a state change (WORK, IDLE, EXIT).
+	**/
+	@:optional var threadID:Int;
+
+	// Only for WORK events sent by the main thread to a worker
+	@:optional var doWork:WorkFunction<State->WorkOutput->Void>;
+	@:optional var state:State;
 }
 
 class JSAsync

@@ -22,6 +22,9 @@ class Gamepad
 	public var onAxisMove = new Event<GamepadAxis->Float->Void>();
 	public var onButtonDown = new Event<GamepadButton->Void>();
 	public var onButtonUp = new Event<GamepadButton->Void>();
+	public var onAxisMovePrecise = new Event<GamepadAxis->Float->haxe.Int64->Void>();
+	public var onButtonDownPrecise = new Event<GamepadButton->haxe.Int64->Void>();
+	public var onButtonUpPrecise = new Event<GamepadButton->haxe.Int64->Void>();
 	public var onDisconnect = new Event<Void->Void>();
 
 	public function new(id:Int)
@@ -40,6 +43,20 @@ class Gamepad
 		var mappings = _mappings;
 		#end
 		NativeCFFI.lime_gamepad_add_mappings(mappings);
+		#end
+	}
+
+	public function rumble(lowFrequencyRumble:Float, highFrequencyRumble:Float, duration:Int):Void
+	{
+		#if (lime_cffi && !macro)
+		NativeCFFI.lime_gamepad_rumble(this.id, lowFrequencyRumble, highFrequencyRumble, duration);
+		#end
+	}
+
+	public function setLED(red:Int, green:Int, blue:Int):Void
+	{
+		#if (lime_cffi && !macro)
+		NativeCFFI.lime_gamepad_set_led(this.id, red, green, blue);
 		#end
 	}
 

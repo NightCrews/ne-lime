@@ -569,6 +569,14 @@ namespace lime {
 	}
 
 
+	void lime_bytes_write_file (HxString path, value bytes) {
+
+		Bytes data (bytes);
+		data.WriteFile (hxs_utf8 (path, nullptr));
+
+	}
+
+
 	HL_PRIM Bytes* HL_NAME(hl_bytes_read_file) (hl_vstring* path, Bytes* bytes) {
 
 		if (!path) return 0;
@@ -1363,6 +1371,30 @@ namespace lime {
 	}
 
 
+	int lime_font_get_strikethrough_position (value fontHandle) {
+
+		#ifdef LIME_FREETYPE
+		Font *font = (Font*)val_data (fontHandle);
+		return font->GetStrikethroughPosition ();
+		#else
+		return 0;
+		#endif
+
+	}
+
+
+	int lime_font_get_strikethrough_thickness (value fontHandle) {
+
+		#ifdef LIME_FREETYPE
+		Font *font = (Font*)val_data (fontHandle);
+		return font->GetStrikethroughThickness ();
+		#else
+		return 0;
+		#endif
+
+	}
+
+
 	int lime_font_get_units_per_em (value fontHandle) {
 
 		#ifdef LIME_FREETYPE
@@ -1713,6 +1745,34 @@ namespace lime {
 	HL_PRIM vbyte* HL_NAME(hl_gamepad_get_device_name) (int id) {
 
 		return (vbyte*)Gamepad::GetDeviceName (id);
+
+	}
+
+
+	void lime_gamepad_rumble (int id, double lowFrequencyRumble, double highFrequencyRumble, int duration) {
+
+		Gamepad::Rumble (id, lowFrequencyRumble, highFrequencyRumble, duration);
+
+	}
+
+
+	HL_PRIM void HL_NAME(hl_gamepad_rumble) (int id, double lowFrequencyRumble, double highFrequencyRumble, int duration) {
+
+		Gamepad::Rumble (id, lowFrequencyRumble, highFrequencyRumble, duration);
+
+	}
+
+
+	void lime_gamepad_set_led (int id, int red, int green, int blue) {
+
+		Gamepad::SetLED (id, red, green, blue);
+
+	}
+
+
+	HL_PRIM void HL_NAME(hl_gamepad_set_led) (int id, int red, int green, int blue) {
+
+		Gamepad::SetLED (id, red, green, blue);
 
 	}
 
@@ -2355,6 +2415,33 @@ namespace lime {
 
 	}
 
+
+	void lime_joystick_rumble (int id, double lowFrequencyRumble, double highFrequencyRumble, int duration) {
+
+		Joystick::Rumble (id, lowFrequencyRumble, highFrequencyRumble, duration);
+
+	}
+
+
+	HL_PRIM void HL_NAME(hl_joystick_rumble) (int id, double lowFrequencyRumble, double highFrequencyRumble, int duration) {
+
+		Joystick::Rumble (id, lowFrequencyRumble, highFrequencyRumble, duration);
+
+	}
+
+
+	void lime_joystick_set_led (int id, int red, int green, int blue) {
+
+		Joystick::SetLED (id, red, green, blue);
+
+	}
+
+
+	HL_PRIM void HL_NAME(hl_joystick_set_led) (int id, int red, int green, int blue) {
+
+		Joystick::SetLED (id, red, green, blue);
+
+	}
 
 	value lime_jpeg_decode_bytes (value data, bool decodeData, value buffer) {
 
@@ -3118,6 +3205,43 @@ namespace lime {
 	}
 
 
+	value lime_system_get_hint (HxString hintKey) {
+
+		const char* hint = System::GetHint (hxs_utf8 (hintKey, nullptr));
+
+		if (hint) {
+
+			return alloc_string (hint);
+
+		} else {
+
+			return alloc_null ();
+
+		}
+
+	}
+
+
+	HL_PRIM vbyte* HL_NAME(hl_system_get_hint) (hl_vstring* key) {
+
+		return (vbyte*)System::GetHint (key ? hl_to_utf8(key->bytes) : nullptr);
+
+	}
+
+
+	void lime_system_set_hint (HxString hintKey, HxString hintValue) {
+
+		System::SetHint (hxs_utf8 (hintKey, nullptr), hxs_utf8 (hintValue, nullptr));
+
+	}
+
+
+	HL_PRIM void HL_NAME(hl_system_set_hint) (hl_vstring* key, hl_vstring* value) {
+
+		System::SetHint (key ? hl_to_utf8(key->bytes) : nullptr, value ? hl_to_utf8(value->bytes) : nullptr);
+
+	}
+
 	bool lime_system_set_windows_console_mode (int handleType, int mode) {
 
 		#if defined (HX_WINDOWS) && !defined (HX_WINRT)
@@ -3264,7 +3388,7 @@ namespace lime {
 
 	value lime_window_create (value application, int width, int height, int flags, HxString title) {
 
-		Window* window = CreateWindow ((Application*)val_data (application), width, height, flags, hxs_utf8 (title, nullptr));
+		Window* window = MakeWindow ((Application*)val_data (application), width, height, flags, hxs_utf8 (title, nullptr));
 		return CFFIPointer (window, gc_window);
 
 	}
@@ -3272,7 +3396,7 @@ namespace lime {
 
 	HL_PRIM HL_CFFIPointer* HL_NAME(hl_window_create) (HL_CFFIPointer* application, int width, int height, int flags, hl_vstring* title) {
 
-		Window* window = CreateWindow ((Application*)application->ptr, width, height, flags, (const char*)hl_to_utf8 ((const uchar*)title->bytes));
+		Window* window = MakeWindow ((Application*)application->ptr, width, height, flags, (const char*)hl_to_utf8 ((const uchar*)title->bytes));
 		return HLCFFIPointer (window, (hl_finalizer)hl_gc_window);
 
 	}
@@ -3895,6 +4019,38 @@ namespace lime {
 	}
 
 
+	bool lime_window_set_vsync_mode (value window, int mode) {
+
+		Window* targetWindow = (Window*)val_data (window);
+		return targetWindow->SetVSyncMode (mode);
+
+	}
+
+
+	bool lime_window_set_frame_pacer_mode (value window, int mode) {
+
+		Window* targetWindow = (Window*)val_data (window);
+		return targetWindow->SetFramePacerMode (mode);
+
+	}
+
+
+	double lime_window_get_handle (value window) {
+
+		Window* targetWindow = (Window*)val_data (window);
+		return (uintptr_t)targetWindow->GetHandle ();
+
+	}
+
+
+	bool lime_window_set_always_on_top (value window, bool alwaysOnTop) {
+
+		Window* targetWindow = (Window*)val_data (window);
+		return targetWindow->SetAlwaysOnTop(alwaysOnTop);
+
+	}
+
+
 	HL_PRIM void HL_NAME(hl_window_warp_mouse) (HL_CFFIPointer* window, int x, int y) {
 
 		Window* targetWindow = (Window*)window->ptr;
@@ -3973,6 +4129,7 @@ namespace lime {
 	DEFINE_PRIME1 (lime_bytes_get_data_pointer);
 	DEFINE_PRIME2 (lime_bytes_get_data_pointer_offset);
 	DEFINE_PRIME2 (lime_bytes_read_file);
+DEFINE_PRIME2v (lime_bytes_write_file);
 	DEFINE_PRIME1 (lime_cffi_get_native_pointer);
 	DEFINE_PRIME1 (lime_cffi_set_finalizer);
 	DEFINE_PRIME2v (lime_clipboard_event_manager_register);
@@ -4000,6 +4157,8 @@ namespace lime {
 	DEFINE_PRIME1 (lime_font_get_num_glyphs);
 	DEFINE_PRIME1 (lime_font_get_underline_position);
 	DEFINE_PRIME1 (lime_font_get_underline_thickness);
+	DEFINE_PRIME1 (lime_font_get_strikethrough_position);
+	DEFINE_PRIME1 (lime_font_get_strikethrough_thickness);
 	DEFINE_PRIME1 (lime_font_get_units_per_em);
 	DEFINE_PRIME1 (lime_font_load);
 	DEFINE_PRIME1 (lime_font_load_bytes);
@@ -4012,6 +4171,8 @@ namespace lime {
 	DEFINE_PRIME2v (lime_gamepad_event_manager_register);
 	DEFINE_PRIME1 (lime_gamepad_get_device_guid);
 	DEFINE_PRIME1 (lime_gamepad_get_device_name);
+	DEFINE_PRIME4v (lime_gamepad_rumble);
+	DEFINE_PRIME4v (lime_gamepad_set_led);
 	DEFINE_PRIME2 (lime_gzip_compress);
 	DEFINE_PRIME2 (lime_gzip_decompress);
 	DEFINE_PRIME2v (lime_haptic_vibrate);
@@ -4039,6 +4200,8 @@ namespace lime {
 	DEFINE_PRIME1 (lime_joystick_get_num_axes);
 	DEFINE_PRIME1 (lime_joystick_get_num_buttons);
 	DEFINE_PRIME1 (lime_joystick_get_num_hats);
+	DEFINE_PRIME4v (lime_joystick_rumble);
+	DEFINE_PRIME4v (lime_joystick_set_led);
 	DEFINE_PRIME3 (lime_jpeg_decode_bytes);
 	DEFINE_PRIME3 (lime_jpeg_decode_file);
 	DEFINE_PRIME1 (lime_key_code_from_scan_code);
@@ -4071,6 +4234,8 @@ namespace lime {
 	DEFINE_PRIME2v (lime_system_open_url);
 	DEFINE_PRIME1 (lime_system_set_allow_screen_timeout);
 	DEFINE_PRIME2 (lime_system_set_windows_console_mode);
+	DEFINE_PRIME1 (lime_system_get_hint);
+	DEFINE_PRIME2v (lime_system_set_hint);
 	DEFINE_PRIME2v (lime_text_event_manager_register);
 	DEFINE_PRIME2v (lime_touch_event_manager_register);
 	DEFINE_PRIME3v (lime_window_alert);
@@ -4113,6 +4278,10 @@ namespace lime {
 	DEFINE_PRIME2 (lime_window_set_title);
 	DEFINE_PRIME2 (lime_window_set_visible);
 	DEFINE_PRIME3v (lime_window_warp_mouse);
+DEFINE_PRIME2 (lime_window_set_vsync_mode);
+DEFINE_PRIME2 (lime_window_set_frame_pacer_mode);
+DEFINE_PRIME1 (lime_window_get_handle);
+DEFINE_PRIME2 (lime_window_set_always_on_top);
 	DEFINE_PRIME1 (lime_window_get_opacity);
 	DEFINE_PRIME2v (lime_window_set_opacity);
 	DEFINE_PRIME2 (lime_zlib_compress);
@@ -4203,6 +4372,8 @@ namespace lime {
 	DEFINE_HL_PRIM (_VOID, hl_gamepad_event_manager_register, _FUN(_VOID, _NO_ARG) _TGAMEPAD_EVENT);
 	DEFINE_HL_PRIM (_BYTES, hl_gamepad_get_device_guid, _I32);
 	DEFINE_HL_PRIM (_BYTES, hl_gamepad_get_device_name, _I32);
+	DEFINE_HL_PRIM (_VOID, hl_gamepad_rumble, _I32 _F64 _F64 _I32);
+	DEFINE_HL_PRIM (_VOID, hl_gamepad_set_led, _I32 _I32 _I32 _I32);
 	DEFINE_HL_PRIM (_TBYTES, hl_gzip_compress, _TBYTES _TBYTES);
 	DEFINE_HL_PRIM (_TBYTES, hl_gzip_decompress, _TBYTES _TBYTES);
 	DEFINE_HL_PRIM (_VOID, hl_haptic_vibrate, _I32 _I32);
@@ -4230,6 +4401,8 @@ namespace lime {
 	DEFINE_HL_PRIM (_I32, hl_joystick_get_num_axes, _I32);
 	DEFINE_HL_PRIM (_I32, hl_joystick_get_num_buttons, _I32);
 	DEFINE_HL_PRIM (_I32, hl_joystick_get_num_hats, _I32);
+	DEFINE_HL_PRIM (_VOID, hl_joystick_rumble, _I32 _F64 _F64 _I32);
+	DEFINE_HL_PRIM (_VOID, hl_joystick_set_led, _I32 _I32 _I32 _I32);
 	DEFINE_HL_PRIM (_TIMAGEBUFFER, hl_jpeg_decode_bytes, _TBYTES _BOOL _TIMAGEBUFFER);
 	DEFINE_HL_PRIM (_TIMAGEBUFFER, hl_jpeg_decode_file, _STRING _BOOL _TIMAGEBUFFER);
 	DEFINE_HL_PRIM (_I32, hl_key_code_from_scan_code, _I32);
@@ -4262,6 +4435,8 @@ namespace lime {
 	DEFINE_HL_PRIM (_VOID, hl_system_open_url, _STRING _STRING);
 	DEFINE_HL_PRIM (_BOOL, hl_system_set_allow_screen_timeout, _BOOL);
 	DEFINE_HL_PRIM (_BOOL, hl_system_set_windows_console_mode, _I32 _I32);
+	DEFINE_HL_PRIM (_BYTES, hl_system_get_hint, _STRING);
+	DEFINE_HL_PRIM (_VOID, hl_system_set_hint, _STRING _STRING);
 	DEFINE_HL_PRIM (_VOID, hl_text_event_manager_register, _FUN (_VOID, _NO_ARG) _TTEXT_EVENT);
 	DEFINE_HL_PRIM (_VOID, hl_touch_event_manager_register, _FUN (_VOID, _NO_ARG) _TTOUCH_EVENT);
 	DEFINE_HL_PRIM (_VOID, hl_window_alert, _TCFFIPOINTER _STRING _STRING);

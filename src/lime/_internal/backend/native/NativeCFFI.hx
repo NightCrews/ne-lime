@@ -82,6 +82,7 @@ class NativeCFFI
 	@:cffi private static function lime_bytes_get_data_pointer_offset(data:Dynamic, offset:Int):Float;
 
 	@:cffi private static function lime_bytes_read_file(path:String, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_bytes_write_file(path:String, bytes:Dynamic):Void;
 
 	@:cffi private static function lime_cffi_get_native_pointer(ptr:Dynamic):Float;
 
@@ -134,6 +135,8 @@ class NativeCFFI
 	@:cffi private static function lime_font_get_underline_position(handle:Dynamic):Int;
 
 	@:cffi private static function lime_font_get_underline_thickness(handle:Dynamic):Int;
+	@:cffi private static function lime_font_get_strikethrough_position(handle:Dynamic):Int;
+	@:cffi private static function lime_font_get_strikethrough_thickness(handle:Dynamic):Int;
 
 	@:cffi private static function lime_font_get_units_per_em(handle:Dynamic):Int;
 
@@ -154,6 +157,10 @@ class NativeCFFI
 	@:cffi private static function lime_gamepad_add_mappings(mappings:Dynamic):Void;
 
 	@:cffi private static function lime_gamepad_get_device_guid(id:Int):Dynamic;
+
+	@:cffi private static function lime_gamepad_rumble(id:Int, lowFrequencyRumble:Float, highFrequencyRumble:Float, duration:Int):Void;
+
+	@:cffi private static function lime_gamepad_set_led(id:Int, red:Int, green:Int, blue:Int):Void;
 
 	@:cffi private static function lime_gamepad_get_device_name(id:Int):Dynamic;
 
@@ -213,6 +220,10 @@ class NativeCFFI
 
 	@:cffi private static function lime_joystick_get_num_hats(id:Int):Int;
 
+	@:cffi private static function lime_joystick_rumble(id:Int, lowFrequencyRumble:Float, highFrequencyRumble:Float, duration:Int):Void;
+
+	@:cffi private static function lime_joystick_set_led(id:Int, red:Int, green:Int, blue:Int):Void;
+
 	@:cffi private static function lime_joystick_event_manager_register(callback:Dynamic, eventObject:Dynamic):Void;
 
 	@:cffi private static function lime_jpeg_decode_bytes(data:Dynamic, decodeData:Bool, buffer:Dynamic):Dynamic;
@@ -240,6 +251,10 @@ class NativeCFFI
 	@:cffi private static function lime_render_event_manager_register(callback:Dynamic, eventObject:Dynamic):Void;
 
 	@:cffi private static function lime_sensor_event_manager_register(callback:Dynamic, eventObject:Dynamic):Void;
+
+	@:cffi private static function lime_system_get_hint(key:String):String;
+
+	@:cffi private static function lime_system_set_hint(key:String, value:String):Void;
 
 	@:cffi private static function lime_system_get_allow_screen_timeout():Bool;
 
@@ -356,12 +371,61 @@ class NativeCFFI
 	@:cffi private static function lime_window_set_visible(handle:Dynamic, visible:Bool):Bool;
 
 	@:cffi private static function lime_window_warp_mouse(handle:Dynamic, x:Int, y:Int):Void;
+	@:cffi private static function lime_window_set_vsync_mode(handle:Dynamic, mode:Int):Bool;
+	@:cffi private static function lime_window_set_frame_pacer_mode(handle:Dynamic, mode:Int):Bool;
+	@:cffi private static function lime_window_get_handle(handle:Dynamic):Float;
+	@:cffi private static function lime_window_set_always_on_top(handle:Dynamic, alwaysOnTop:Bool):Bool;
 
 	@:cffi private static function lime_window_event_manager_register(callback:Dynamic, eventObject:Dynamic):Void;
 
 	@:cffi private static function lime_zlib_compress(data:Dynamic, bytes:Dynamic):Dynamic;
 
 	@:cffi private static function lime_zlib_decompress(data:Dynamic, bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_flac_close(flac:Dynamic):Void;
+	@:cffi private static function lime_drlibs_flac_decode(flac:Dynamic, buffer:Dynamic, position:Int, length:Int, word:Int):Int;
+	@:cffi private static function lime_drlibs_flac_from_bytes(bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_flac_from_file(path:String):Dynamic;
+	@:cffi private static function lime_drlibs_flac_info(flac:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_flac_seek(flac:Dynamic, posLow:Dynamic, posHigh:Dynamic):Int;
+	@:cffi private static function lime_drlibs_flac_tell(flac:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_flac_total(flac:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_mp3_decode(mp3:Dynamic, buffer:Dynamic, position:Int, length:Int):Int;
+	@:cffi private static function lime_drlibs_mp3_from_bytes(bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_mp3_from_file(path:String):Dynamic;
+	@:cffi private static function lime_drlibs_mp3_info(mp3:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_mp3_seek(mp3:Dynamic, posLow:Dynamic, posHigh:Dynamic):Int;
+	@:cffi private static function lime_drlibs_mp3_tell(mp3:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_mp3_total(mp3:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_mp3_uninit(mp3:Dynamic):Void;
+	@:cffi private static function lime_drlibs_wav_decode(wav:Dynamic, buffer:Dynamic, position:Int, length:Int, word:Int):Int;
+	@:cffi private static function lime_drlibs_wav_from_bytes(bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_wav_from_file(path:String):Dynamic;
+	@:cffi private static function lime_drlibs_wav_info(wav:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_wav_seek(wav:Dynamic, posLow:Dynamic, posHigh:Dynamic):Int;
+	@:cffi private static function lime_drlibs_wav_tell(wav:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_wav_total(wav:Dynamic):Dynamic;
+	@:cffi private static function lime_drlibs_wav_uninit(wav:Dynamic):Void;
+	@:cffi private static function lime_opus_file_channel_count(opusFile:Dynamic):Int;
+	@:cffi private static function lime_opus_file_decode(opusFile:Dynamic, buffer:Dynamic, position:Int, length:Int):Int;
+	@:cffi private static function lime_opus_file_free(opusFile:Dynamic):Void;
+	@:cffi private static function lime_opus_file_from_bytes(bytes:Dynamic):Dynamic;
+	@:cffi private static function lime_opus_file_from_file(path:String):Dynamic;
+	@:cffi private static function lime_opus_file_seek(opusFile:Dynamic, posLow:Dynamic, posHigh:Dynamic):Int;
+	@:cffi private static function lime_opus_file_seekable(opusFile:Dynamic):Bool;
+	@:cffi private static function lime_opus_file_tell(opusFile:Dynamic):Dynamic;
+	@:cffi private static function lime_opus_file_total(opusFile:Dynamic):Dynamic;
+	@:cffi private static function lime_vorbis_file_decode(vorbisFile:Dynamic, buffer:Dynamic, position:Int, length:Int, word:Int):Int;
+	@:cffi private static function lime_al_delete_effect(buffer:CFFIPointer):Void;
+	@:cffi private static function lime_al_delete_filter(buffer:CFFIPointer):Void;
+	@:cffi private static function lime_al_delete_auxiliary_effect_slot(slot:CFFIPointer):Void;
+	@:cffi private static function lime_alc_get_string_list(device:CFFIPointer, param:Int):Array<Dynamic>;
+	@:cffi private static function lime_alc_is_extension_present(device:CFFIPointer, extname:String):Bool;
+	@:cffi private static function lime_alc_capture_open_device(devicename:String, frequency:Int, format:Int, buffersize:Int):CFFIPointer;
+	@:cffi private static function lime_alc_capture_close_device(device:CFFIPointer):Bool;
+	@:cffi private static function lime_alc_capture_start(device:CFFIPointer):Void;
+	@:cffi private static function lime_alc_capture_stop(device:CFFIPointer):Void;
+	@:cffi private static function lime_alc_capture_samples(device:CFFIPointer, buffer:Dynamic, samples:Int):Void;
+	@:cffi private static function lime_alc_get_doublev_soft(device:CFFIPointer, param:Int, count:Int):Array<Float>;
 	#else
 	private static var lime_application_create = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_application_create", "o", false));
 	private static var lime_application_event_manager_register = new cpp.Callable<cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
@@ -384,6 +448,8 @@ class NativeCFFI
 	private static var lime_bytes_get_data_pointer_offset = new cpp.Callable<cpp.Object->Int->Float>(cpp.Prime._loadPrime("lime",
 		"lime_bytes_get_data_pointer_offset", "oid", false));
 	private static var lime_bytes_read_file = new cpp.Callable<String->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_bytes_read_file", "soo",
+		false));
+	private static var lime_bytes_write_file = new cpp.Callable<String->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_bytes_write_file", "sov",
 		false));
 	private static var lime_cffi_get_native_pointer = new cpp.Callable<cpp.Object->Float>(cpp.Prime._loadPrime("lime", "lime_cffi_get_native_pointer", "od",
 		false));
@@ -431,6 +497,10 @@ class NativeCFFI
 		"oi", false));
 	private static var lime_font_get_underline_thickness = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_font_get_underline_thickness",
 		"oi", false));
+	private static var lime_font_get_strikethrough_position = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_font_get_strikethrough_position",
+		"oi", false));
+	private static var lime_font_get_strikethrough_thickness = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_font_get_strikethrough_thickness",
+		"oi", false));
 	private static var lime_font_get_units_per_em = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_font_get_units_per_em", "oi", false));
 	private static var lime_font_load = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_font_load", "oo", false));
 	private static var lime_font_load_bytes = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_font_load_bytes", "oo", false));
@@ -445,6 +515,10 @@ class NativeCFFI
 	private static var lime_gamepad_add_mappings = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_gamepad_add_mappings", "ov",
 		false));
 	private static var lime_gamepad_get_device_guid = new cpp.Callable<Int->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_gamepad_get_device_guid", "io",
+		false));
+	private static var lime_gamepad_rumble = new cpp.Callable<Int->Float->Float->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_gamepad_rumble", "iddiv",
+		false));
+	private static var lime_gamepad_set_led = new cpp.Callable<Int->Int->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_gamepad_set_led", "iiiiv",
 		false));
 	private static var lime_gamepad_get_device_name = new cpp.Callable<Int->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_gamepad_get_device_name", "io",
 		false));
@@ -495,6 +569,10 @@ class NativeCFFI
 	private static var lime_joystick_get_num_axes = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_joystick_get_num_axes", "ii", false));
 	private static var lime_joystick_get_num_buttons = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_joystick_get_num_buttons", "ii", false));
 	private static var lime_joystick_get_num_hats = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_joystick_get_num_hats", "ii", false));
+	private static var lime_joystick_rumble = new cpp.Callable<Int->Float->Float->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_joystick_rumble", "iddiv",
+		false));
+	private static var lime_joystick_set_led = new cpp.Callable<Int->Int->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_joystick_set_led", "iiiiv",
+		false));
 	private static var lime_joystick_event_manager_register = new cpp.Callable<cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_joystick_event_manager_register", "oov", false));
 	private static var lime_jpeg_decode_bytes = new cpp.Callable<cpp.Object->Bool->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime",
@@ -524,6 +602,10 @@ class NativeCFFI
 		"lime_render_event_manager_register", "oov", false));
 	private static var lime_sensor_event_manager_register = new cpp.Callable<cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_sensor_event_manager_register", "oov", false));
+	private static var lime_system_get_hint = new cpp.Callable<String->cpp.Object>(cpp.Prime._loadPrime("lime",
+		"lime_system_get_hint", "so", false));
+	private static var lime_system_set_hint = new cpp.Callable<String->String->Void>(cpp.Prime._loadPrime("lime",
+		"lime_system_set_hint", "ssv", false));
 	private static var lime_system_get_allow_screen_timeout = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime",
 		"lime_system_get_allow_screen_timeout", "b", false));
 	private static var lime_system_set_allow_screen_timeout = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime",
@@ -621,6 +703,13 @@ class NativeCFFI
 		false));
 	private static var lime_window_warp_mouse = new cpp.Callable<cpp.Object->Int->Int->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_window_warp_mouse",
 		"oiiv", false));
+	private static var lime_window_set_vsync_mode = new cpp.Callable<cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_window_set_vsync_mode", "oib",
+		false));
+	private static var lime_window_set_frame_pacer_mode = new cpp.Callable<cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime",
+		"lime_window_set_frame_pacer_mode", "oib", false));
+	private static var lime_window_get_handle = new cpp.Callable<cpp.Object->Float>(cpp.Prime._loadPrime("lime", "lime_window_get_handle", "od", false));
+	private static var lime_window_set_always_on_top = new cpp.Callable<cpp.Object->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_window_set_always_on_top", "obb",
+		false));
 	private static var lime_window_event_manager_register = new cpp.Callable<cpp.Object->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_window_event_manager_register", "oov", false));
 	private static var lime_zlib_compress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_zlib_compress", "ooo",
@@ -628,6 +717,896 @@ class NativeCFFI
 	private static var lime_zlib_decompress = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_zlib_decompress", "ooo",
 		false));
 	#end
+	private static var lime_drlibs_flac_close = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_drlibs_flac_close", "ov", false));
+	private static var lime_drlibs_flac_decode = new cpp.Callable<cpp.Object->cpp.Object->Int->Int->Int->Int>(cpp.Prime._loadPrime("lime",
+		"lime_drlibs_flac_decode", "ooiiii", false));
+	private static var lime_drlibs_flac_from_bytes = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_flac_from_bytes",
+		"oo", false));
+	private static var lime_drlibs_flac_from_file = new cpp.Callable<String->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_flac_from_file", "so",
+		false));
+	private static var lime_drlibs_flac_info = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_flac_info", "oo",
+		false));
+	private static var lime_drlibs_flac_seek = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object->Int>(cpp.Prime._loadPrime("lime",
+		"lime_drlibs_flac_seek", "oooi", false));
+	private static var lime_drlibs_flac_tell = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_flac_tell", "oo", false));
+	private static var lime_drlibs_flac_total = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_flac_total", "oo",
+		false));
+	private static var lime_drlibs_mp3_decode = new cpp.Callable<cpp.Object->cpp.Object->Int->Int->Int>(cpp.Prime._loadPrime("lime",
+		"lime_drlibs_mp3_decode", "ooiii", false));
+	private static var lime_drlibs_mp3_from_bytes = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_mp3_from_bytes",
+		"oo", false));
+	private static var lime_drlibs_mp3_from_file = new cpp.Callable<String->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_mp3_from_file", "so",
+		false));
+	private static var lime_drlibs_mp3_info = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_mp3_info", "oo",
+		false));
+	private static var lime_drlibs_mp3_seek = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object->Int>(cpp.Prime._loadPrime("lime",
+		"lime_drlibs_mp3_seek", "oooi", false));
+	private static var lime_drlibs_mp3_tell = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_mp3_tell", "oo", false));
+	private static var lime_drlibs_mp3_total = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_mp3_total", "oo",
+		false));
+	private static var lime_drlibs_mp3_uninit = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_drlibs_mp3_uninit", "ov", false));
+	private static var lime_drlibs_wav_decode = new cpp.Callable<cpp.Object->cpp.Object->Int->Int->Int->Int>(cpp.Prime._loadPrime("lime",
+		"lime_drlibs_wav_decode", "ooiiii", false));
+	private static var lime_drlibs_wav_from_bytes = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_wav_from_bytes",
+		"oo", false));
+	private static var lime_drlibs_wav_from_file = new cpp.Callable<String->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_wav_from_file", "so",
+		false));
+	private static var lime_drlibs_wav_info = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_wav_info", "oo",
+		false));
+	private static var lime_drlibs_wav_seek = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object->Int>(cpp.Prime._loadPrime("lime",
+		"lime_drlibs_wav_seek", "oooi", false));
+	private static var lime_drlibs_wav_tell = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_wav_tell", "oo", false));
+	private static var lime_drlibs_wav_total = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_drlibs_wav_total", "oo",
+		false));
+	private static var lime_drlibs_wav_uninit = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_drlibs_wav_uninit", "ov", false));
+	private static var lime_imgui_accept_drag_drop_payload = new cpp.Callable<String->Int->String>(cpp.Prime._loadPrime("lime", "lime_imgui_accept_drag_drop_payload", "sis", false));
+	private static var lime_imgui_align_text_to_frame_padding = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_align_text_to_frame_padding", "v", false));
+	private static var lime_imgui_arrow_button = new cpp.Callable<String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_arrow_button", "sib", false));
+	private static var lime_imgui_begin = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin", "soib", false));
+	private static var lime_imgui_begin_child = new cpp.Callable<String->Float32->Float32->Int->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_child", "sffiib", false));
+	private static var lime_imgui_begin_combo = new cpp.Callable<String->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_combo", "ssib", false));
+	private static var lime_imgui_begin_disabled = new cpp.Callable<Bool->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_disabled", "bv", false));
+	private static var lime_imgui_begin_drag_drop_source = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_drag_drop_source", "ib", false));
+	private static var lime_imgui_begin_drag_drop_target = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_drag_drop_target", "b", false));
+	private static var lime_imgui_begin_group = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_group", "v", false));
+	private static var lime_imgui_begin_item_tooltip = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_item_tooltip", "b", false));
+	private static var lime_imgui_begin_list_box = new cpp.Callable<String->Float32->Float32->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_list_box", "sffb", false));
+	private static var lime_imgui_begin_main_menu_bar = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_main_menu_bar", "b", false));
+	private static var lime_imgui_begin_menu = new cpp.Callable<String->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_menu", "sbb", false));
+	private static var lime_imgui_begin_menu_bar = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_menu_bar", "b", false));
+	private static var lime_imgui_begin_popup = new cpp.Callable<String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_popup", "sib", false));
+	private static var lime_imgui_begin_popup_context_item = new cpp.Callable<String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_popup_context_item", "sib", false));
+	private static var lime_imgui_begin_popup_context_void = new cpp.Callable<String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_popup_context_void", "sib", false));
+	private static var lime_imgui_begin_popup_context_window = new cpp.Callable<String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_popup_context_window", "sib", false));
+	private static var lime_imgui_begin_popup_modal = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_popup_modal", "soib", false));
+	private static var lime_imgui_begin_tab_bar = new cpp.Callable<String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_tab_bar", "sib", false));
+	private static var lime_imgui_begin_tab_item = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_tab_item", "soib", false));
+	private static var lime_imgui_begin_table = new cpp.Callable<String->Int->Int->Float32->Float32->Float32->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_table", "siifffb", false));
+	private static var lime_imgui_begin_tooltip = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_begin_tooltip", "b", false));
+	private static var lime_imgui_bring_named_window_to_display_front = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_bring_named_window_to_display_front", "sv", false));
+	private static var lime_imgui_bullet = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_bullet", "v", false));
+	private static var lime_imgui_bullet_text = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_bullet_text", "sv", false));
+	private static var lime_imgui_button = new cpp.Callable<String->Float32->Float32->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_button", "sffb", false));
+	private static var lime_imgui_calc_item_width = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_calc_item_width", "f", false));
+	private static var lime_imgui_calc_text_size = new cpp.Callable<String->String->Bool->Float32->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_calc_text_size", "ssbfo", false));
+	private static var lime_imgui_checkbox = new cpp.Callable<String->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_checkbox", "sob", false));
+	private static var lime_imgui_checkbox_flags = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_checkbox_flags", "soib", false));
+	private static var lime_imgui_clear_all_window_settings = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_clear_all_window_settings", "v", false));
+	private static var lime_imgui_close_current_popup = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_close_current_popup", "v", false));
+	private static var lime_imgui_collapsing_header = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_collapsing_header", "soib", false));
+	private static var lime_imgui_color_button = new cpp.Callable<String->Int->Int->Float32->Float32->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_color_button", "siiffb", false));
+	private static var lime_imgui_color_edit3 = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_color_edit3", "soib", false));
+	private static var lime_imgui_color_edit4 = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_color_edit4", "soib", false));
+	private static var lime_imgui_color_picker3 = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_color_picker3", "soib", false));
+	private static var lime_imgui_color_picker4 = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_color_picker4", "soib", false));
+	private static var lime_imgui_columns = new cpp.Callable<Int->String->Bool->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_columns", "isbv", false));
+	private static var lime_imgui_combo = new cpp.Callable<String->cpp.Object->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_combo", "sooib", false));
+	private static var lime_imgui_dock_space = new cpp.Callable<Int->Float32->Float32->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_dock_space", "iffii", false));
+	private static var lime_imgui_dock_space_over_viewport = new cpp.Callable<Int->Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_dock_space_over_viewport", "idii", false));
+	private static var lime_imgui_drag_float = new cpp.Callable<String->cpp.Object->Float32->Float32->Float32->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_drag_float", "sofffsib", false));
+	private static var lime_imgui_drag_float_range2 = new cpp.Callable<String->cpp.Object->cpp.Object->Float32->Float32->Float32->String->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_drag_float_range2", "soofffssib", false));
+	private static var lime_imgui_drag_float2 = new cpp.Callable<String->cpp.Object->Float32->Float32->Float32->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_drag_float2", "sofffsib", false));
+	private static var lime_imgui_drag_float3 = new cpp.Callable<String->cpp.Object->Float32->Float32->Float32->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_drag_float3", "sofffsib", false));
+	private static var lime_imgui_drag_float4 = new cpp.Callable<String->cpp.Object->Float32->Float32->Float32->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_drag_float4", "sofffsib", false));
+	private static var lime_imgui_drag_int = new cpp.Callable<String->cpp.Object->Float32->Int->Int->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_drag_int", "sofiisib", false));
+	private static var lime_imgui_drag_int_range2 = new cpp.Callable<String->cpp.Object->cpp.Object->Float32->Int->Int->String->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_drag_int_range2", "soofiissib", false));
+	private static var lime_imgui_drag_int2 = new cpp.Callable<String->cpp.Object->Float32->Int->Int->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_drag_int2", "sofiisib", false));
+	private static var lime_imgui_drag_int3 = new cpp.Callable<String->cpp.Object->Float32->Int->Int->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_drag_int3", "sofiisib", false));
+	private static var lime_imgui_drag_int4 = new cpp.Callable<String->cpp.Object->Float32->Int->Int->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_drag_int4", "sofiisib", false));
+	private static var lime_imgui_draw_list_add_bezier_cubic = new cpp.Callable<Float->cpp.Object->Int->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_bezier_cubic", "doifiv", false));
+	private static var lime_imgui_draw_list_add_bezier_quadratic = new cpp.Callable<Float->cpp.Object->Int->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_bezier_quadratic", "doifiv", false));
+	private static var lime_imgui_draw_list_add_circle = new cpp.Callable<Float->Float32->Float32->Float32->Int->Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_circle", "dfffiifv", false));
+	private static var lime_imgui_draw_list_add_circle_filled = new cpp.Callable<Float->Float32->Float32->Float32->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_circle_filled", "dfffiiv", false));
+	private static var lime_imgui_draw_list_add_concave_poly_filled = new cpp.Callable<Float->cpp.Object->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_concave_poly_filled", "doiiv", false));
+	private static var lime_imgui_draw_list_add_convex_poly_filled = new cpp.Callable<Float->cpp.Object->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_convex_poly_filled", "doiiv", false));
+	private static var lime_imgui_draw_list_add_draw_cmd = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_draw_cmd", "dv", false));
+	private static var lime_imgui_draw_list_add_ellipse = new cpp.Callable<Float->Float32->Float32->Float32->Float32->Int->Float32->Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_ellipse", "dffffififv", false));
+	private static var lime_imgui_draw_list_add_ellipse_filled = new cpp.Callable<Float->Float32->Float32->Float32->Float32->Int->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_ellipse_filled", "dffffifiv", false));
+	private static var lime_imgui_draw_list_add_image = new cpp.Callable<Float->Int->cpp.Object->cpp.Object->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_image", "diooiv", false));
+	private static var lime_imgui_draw_list_add_image_quad = new cpp.Callable<Float->Int->cpp.Object->cpp.Object->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_image_quad", "diooiv", false));
+	private static var lime_imgui_draw_list_add_image_rounded = new cpp.Callable<Float->Int->cpp.Object->cpp.Object->Int->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_image_rounded", "diooifiv", false));
+	private static var lime_imgui_draw_list_add_line = new cpp.Callable<Float->cpp.Object->Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_line", "doifv", false));
+	private static var lime_imgui_draw_list_add_line_h = new cpp.Callable<Float->Float32->Float32->Float32->Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_line_h", "dfffifv", false));
+	private static var lime_imgui_draw_list_add_line_v = new cpp.Callable<Float->Float32->Float32->Float32->Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_line_v", "dfffifv", false));
+	private static var lime_imgui_draw_list_add_ngon = new cpp.Callable<Float->Float32->Float32->Float32->Int->Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_ngon", "dfffiifv", false));
+	private static var lime_imgui_draw_list_add_ngon_filled = new cpp.Callable<Float->Float32->Float32->Float32->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_ngon_filled", "dfffiiv", false));
+	private static var lime_imgui_draw_list_add_polyline = new cpp.Callable<Float->cpp.Object->Int->Int->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_polyline", "doiifiv", false));
+	private static var lime_imgui_draw_list_add_quad = new cpp.Callable<Float->cpp.Object->Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_quad", "doifv", false));
+	private static var lime_imgui_draw_list_add_quad_filled = new cpp.Callable<Float->cpp.Object->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_quad_filled", "doiv", false));
+	private static var lime_imgui_draw_list_add_rect = new cpp.Callable<Float->cpp.Object->Int->Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_rect", "doiffiv", false));
+	private static var lime_imgui_draw_list_add_rect_filled = new cpp.Callable<Float->cpp.Object->Int->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_rect_filled", "doifiv", false));
+	private static var lime_imgui_draw_list_add_rect_filled_multi_color = new cpp.Callable<Float->cpp.Object->Int->Int->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_rect_filled_multi_color", "doiiiiv", false));
+	private static var lime_imgui_draw_list_add_text = new cpp.Callable<Float->Float32->Float32->Int->String->String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_text", "dffissv", false));
+	private static var lime_imgui_draw_list_add_triangle = new cpp.Callable<Float->cpp.Object->Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_triangle", "doifv", false));
+	private static var lime_imgui_draw_list_add_triangle_filled = new cpp.Callable<Float->cpp.Object->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_add_triangle_filled", "doiv", false));
+	private static var lime_imgui_draw_list_channels_merge = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_channels_merge", "dv", false));
+	private static var lime_imgui_draw_list_channels_set_current = new cpp.Callable<Float->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_channels_set_current", "div", false));
+	private static var lime_imgui_draw_list_channels_split = new cpp.Callable<Float->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_channels_split", "div", false));
+	private static var lime_imgui_draw_list_get_clip_rect_max = new cpp.Callable<Float->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_get_clip_rect_max", "do", false));
+	private static var lime_imgui_draw_list_get_clip_rect_min = new cpp.Callable<Float->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_get_clip_rect_min", "do", false));
+	private static var lime_imgui_draw_list_path_arc_to = new cpp.Callable<Float->Float32->Float32->Float32->Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_arc_to", "dfffffiv", false));
+	private static var lime_imgui_draw_list_path_arc_to_fast = new cpp.Callable<Float->Float32->Float32->Float32->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_arc_to_fast", "dfffiiv", false));
+	private static var lime_imgui_draw_list_path_bezier_cubic_curve_to = new cpp.Callable<Float->cpp.Object->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_bezier_cubic_curve_to", "doiv", false));
+	private static var lime_imgui_draw_list_path_bezier_quadratic_curve_to = new cpp.Callable<Float->cpp.Object->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_bezier_quadratic_curve_to", "doiv", false));
+	private static var lime_imgui_draw_list_path_clear = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_clear", "dv", false));
+	private static var lime_imgui_draw_list_path_elliptical_arc_to = new cpp.Callable<Float->Float32->Float32->Float32->Float32->Float32->Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_elliptical_arc_to", "dfffffffiv", false));
+	private static var lime_imgui_draw_list_path_fill_concave = new cpp.Callable<Float->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_fill_concave", "div", false));
+	private static var lime_imgui_draw_list_path_fill_convex = new cpp.Callable<Float->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_fill_convex", "div", false));
+	private static var lime_imgui_draw_list_path_line_to = new cpp.Callable<Float->Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_line_to", "dffv", false));
+	private static var lime_imgui_draw_list_path_line_to_merge_duplicate = new cpp.Callable<Float->Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_line_to_merge_duplicate", "dffv", false));
+	private static var lime_imgui_draw_list_path_rect = new cpp.Callable<Float->Float32->Float32->Float32->Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_rect", "dfffffiv", false));
+	private static var lime_imgui_draw_list_path_stroke = new cpp.Callable<Float->Int->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_path_stroke", "difiv", false));
+	private static var lime_imgui_draw_list_pop_clip_rect = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_pop_clip_rect", "dv", false));
+	private static var lime_imgui_draw_list_pop_texture = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_pop_texture", "dv", false));
+	private static var lime_imgui_draw_list_prim_quad_u_v = new cpp.Callable<Float->cpp.Object->cpp.Object->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_prim_quad_u_v", "dooiv", false));
+	private static var lime_imgui_draw_list_prim_rect = new cpp.Callable<Float->cpp.Object->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_prim_rect", "doiv", false));
+	private static var lime_imgui_draw_list_prim_rect_u_v = new cpp.Callable<Float->cpp.Object->cpp.Object->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_prim_rect_u_v", "dooiv", false));
+	private static var lime_imgui_draw_list_prim_reserve = new cpp.Callable<Float->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_prim_reserve", "diiv", false));
+	private static var lime_imgui_draw_list_prim_unreserve = new cpp.Callable<Float->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_prim_unreserve", "diiv", false));
+	private static var lime_imgui_draw_list_prim_vtx = new cpp.Callable<Float->Float32->Float32->Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_prim_vtx", "dffffiv", false));
+	private static var lime_imgui_draw_list_prim_write_idx = new cpp.Callable<Float->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_prim_write_idx", "div", false));
+	private static var lime_imgui_draw_list_prim_write_vtx = new cpp.Callable<Float->Float32->Float32->Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_prim_write_vtx", "dffffiv", false));
+	private static var lime_imgui_draw_list_push_clip_rect = new cpp.Callable<Float->Float32->Float32->Float32->Float32->Bool->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_push_clip_rect", "dffffbv", false));
+	private static var lime_imgui_draw_list_push_clip_rect_full_screen = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_push_clip_rect_full_screen", "dv", false));
+	private static var lime_imgui_draw_list_push_texture = new cpp.Callable<Float->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_draw_list_push_texture", "div", false));
+	private static var lime_imgui_dummy = new cpp.Callable<Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_dummy", "ffv", false));
+	private static var lime_imgui_end = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end", "v", false));
+	private static var lime_imgui_end_child = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_child", "v", false));
+	private static var lime_imgui_end_combo = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_combo", "v", false));
+	private static var lime_imgui_end_disabled = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_disabled", "v", false));
+	private static var lime_imgui_end_drag_drop_source = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_drag_drop_source", "v", false));
+	private static var lime_imgui_end_drag_drop_target = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_drag_drop_target", "v", false));
+	private static var lime_imgui_end_group = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_group", "v", false));
+	private static var lime_imgui_end_list_box = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_list_box", "v", false));
+	private static var lime_imgui_end_main_menu_bar = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_main_menu_bar", "v", false));
+	private static var lime_imgui_end_menu = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_menu", "v", false));
+	private static var lime_imgui_end_menu_bar = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_menu_bar", "v", false));
+	private static var lime_imgui_end_popup = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_popup", "v", false));
+	private static var lime_imgui_end_tab_bar = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_tab_bar", "v", false));
+	private static var lime_imgui_end_tab_item = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_tab_item", "v", false));
+	private static var lime_imgui_end_table = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_table", "v", false));
+	private static var lime_imgui_end_tooltip = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_end_tooltip", "v", false));
+	private static var lime_imgui_font_atlas_add_font = new cpp.Callable<Float->cpp.Object->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_font_atlas_add_font", "dod", false));
+	private static var lime_imgui_font_atlas_add_font_default = new cpp.Callable<Float->cpp.Object->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_font_atlas_add_font_default", "dod", false));
+	private static var lime_imgui_font_atlas_add_font_default_bitmap = new cpp.Callable<Float->cpp.Object->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_font_atlas_add_font_default_bitmap", "dod", false));
+	private static var lime_imgui_font_atlas_add_font_default_vector = new cpp.Callable<Float->cpp.Object->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_font_atlas_add_font_default_vector", "dod", false));
+	private static var lime_imgui_font_atlas_add_font_from_file_ttf = new cpp.Callable<Float->String->Float32->cpp.Object->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_font_atlas_add_font_from_file_ttf", "dsfod", false));
+	private static var lime_imgui_font_atlas_clear = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_font_atlas_clear", "dv", false));
+	private static var lime_imgui_font_atlas_compact_cache = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_font_atlas_compact_cache", "dv", false));
+	private static var lime_imgui_font_atlas_remove_font = new cpp.Callable<Float->Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_font_atlas_remove_font", "ddv", false));
+	private static var lime_imgui_font_baked_clear_output_data = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_font_baked_clear_output_data", "dv", false));
+	private static var lime_imgui_font_baked_find_glyph = new cpp.Callable<Float->Int->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_font_baked_find_glyph", "did", false));
+	private static var lime_imgui_font_baked_find_glyph_no_fallback = new cpp.Callable<Float->Int->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_font_baked_find_glyph_no_fallback", "did", false));
+	private static var lime_imgui_font_baked_get_char_advance = new cpp.Callable<Float->Int->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_baked_get_char_advance", "dif", false));
+	private static var lime_imgui_font_baked_is_glyph_loaded = new cpp.Callable<Float->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_font_baked_is_glyph_loaded", "dib", false));
+	private static var lime_imgui_font_get_debug_name = new cpp.Callable<Float->String>(cpp.Prime._loadPrime("lime", "lime_imgui_font_get_debug_name", "ds", false));
+	private static var lime_imgui_font_glyph_get_advance_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_advance_x", "df", false));
+	private static var lime_imgui_font_glyph_get_codepoint = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_codepoint", "di", false));
+	private static var lime_imgui_font_glyph_get_colored = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_colored", "di", false));
+	private static var lime_imgui_font_glyph_get_pack_id = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_pack_id", "di", false));
+	private static var lime_imgui_font_glyph_get_source_idx = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_source_idx", "di", false));
+	private static var lime_imgui_font_glyph_get_u_0 = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_u_0", "df", false));
+	private static var lime_imgui_font_glyph_get_u_1 = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_u_1", "df", false));
+	private static var lime_imgui_font_glyph_get_v_0 = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_v_0", "df", false));
+	private static var lime_imgui_font_glyph_get_v_1 = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_v_1", "df", false));
+	private static var lime_imgui_font_glyph_get_visible = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_visible", "di", false));
+	private static var lime_imgui_font_glyph_get_x_0 = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_x_0", "df", false));
+	private static var lime_imgui_font_glyph_get_x_1 = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_x_1", "df", false));
+	private static var lime_imgui_font_glyph_get_y_0 = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_y_0", "df", false));
+	private static var lime_imgui_font_glyph_get_y_1 = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_get_y_1", "df", false));
+	private static var lime_imgui_font_glyph_set_advance_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_advance_x", "dff", false));
+	private static var lime_imgui_font_glyph_set_codepoint = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_codepoint", "dii", false));
+	private static var lime_imgui_font_glyph_set_colored = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_colored", "dii", false));
+	private static var lime_imgui_font_glyph_set_pack_id = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_pack_id", "dii", false));
+	private static var lime_imgui_font_glyph_set_source_idx = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_source_idx", "dii", false));
+	private static var lime_imgui_font_glyph_set_u_0 = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_u_0", "dff", false));
+	private static var lime_imgui_font_glyph_set_u_1 = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_u_1", "dff", false));
+	private static var lime_imgui_font_glyph_set_v_0 = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_v_0", "dff", false));
+	private static var lime_imgui_font_glyph_set_v_1 = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_v_1", "dff", false));
+	private static var lime_imgui_font_glyph_set_visible = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_visible", "dii", false));
+	private static var lime_imgui_font_glyph_set_x_0 = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_x_0", "dff", false));
+	private static var lime_imgui_font_glyph_set_x_1 = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_x_1", "dff", false));
+	private static var lime_imgui_font_glyph_set_y_0 = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_y_0", "dff", false));
+	private static var lime_imgui_font_glyph_set_y_1 = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_font_glyph_set_y_1", "dff", false));
+	private static var lime_imgui_font_is_glyph_in_font = new cpp.Callable<Float->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_font_is_glyph_in_font", "dib", false));
+	private static var lime_imgui_font_is_loaded = new cpp.Callable<Float->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_font_is_loaded", "db", false));
+	private static var lime_imgui_get_background_draw_list = new cpp.Callable<Float->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_get_background_draw_list", "dd", false));
+	private static var lime_imgui_get_clipboard_text = new cpp.Callable<Void->String>(cpp.Prime._loadPrime("lime", "lime_imgui_get_clipboard_text", "s", false));
+	private static var lime_imgui_get_color_u32 = new cpp.Callable<Int->Float32->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_color_u32", "ifi", false));
+	private static var lime_imgui_get_column_index = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_column_index", "i", false));
+	private static var lime_imgui_get_column_offset = new cpp.Callable<Int->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_column_offset", "if", false));
+	private static var lime_imgui_get_column_width = new cpp.Callable<Int->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_column_width", "if", false));
+	private static var lime_imgui_get_columns_count = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_columns_count", "i", false));
+	private static var lime_imgui_get_content_region_avail = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_content_region_avail", "o", false));
+	private static var lime_imgui_get_cursor_pos = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_cursor_pos", "o", false));
+	private static var lime_imgui_get_cursor_screen_pos = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_cursor_screen_pos", "o", false));
+	private static var lime_imgui_get_cursor_start_pos = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_cursor_start_pos", "o", false));
+	private static var lime_imgui_get_drag_drop_payload = new cpp.Callable<Void->String>(cpp.Prime._loadPrime("lime", "lime_imgui_get_drag_drop_payload", "s", false));
+	private static var lime_imgui_get_font = new cpp.Callable<Void->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_get_font", "d", false));
+	private static var lime_imgui_get_font_baked = new cpp.Callable<Void->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_get_font_baked", "d", false));
+	private static var lime_imgui_get_font_size = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_font_size", "f", false));
+	private static var lime_imgui_get_font_tex_uv_white_pixel = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_font_tex_uv_white_pixel", "o", false));
+	private static var lime_imgui_get_foreground_draw_list = new cpp.Callable<Float->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_get_foreground_draw_list", "dd", false));
+	private static var lime_imgui_get_frame_count = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_frame_count", "i", false));
+	private static var lime_imgui_get_frame_height = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_frame_height", "f", false));
+	private static var lime_imgui_get_frame_height_with_spacing = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_frame_height_with_spacing", "f", false));
+	private static var lime_imgui_get_id_int = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_id_int", "ii", false));
+	private static var lime_imgui_get_id_str = new cpp.Callable<String->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_id_str", "si", false));
+	private static var lime_imgui_get_id_str2 = new cpp.Callable<String->String->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_id_str2", "ssi", false));
+	private static var lime_imgui_get_item_flags = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_item_flags", "i", false));
+	private static var lime_imgui_get_item_id = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_item_id", "i", false));
+	private static var lime_imgui_get_item_rect_max = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_item_rect_max", "o", false));
+	private static var lime_imgui_get_item_rect_min = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_item_rect_min", "o", false));
+	private static var lime_imgui_get_item_rect_size = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_item_rect_size", "o", false));
+	private static var lime_imgui_get_key_name = new cpp.Callable<Int->String>(cpp.Prime._loadPrime("lime", "lime_imgui_get_key_name", "is", false));
+	private static var lime_imgui_get_key_pressed_amount = new cpp.Callable<Int->Float32->Float32->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_key_pressed_amount", "iffi", false));
+	private static var lime_imgui_get_main_viewport = new cpp.Callable<Void->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_get_main_viewport", "d", false));
+	private static var lime_imgui_get_mouse_clicked_count = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_mouse_clicked_count", "ii", false));
+	private static var lime_imgui_get_mouse_cursor = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_mouse_cursor", "i", false));
+	private static var lime_imgui_get_mouse_drag_delta = new cpp.Callable<Int->Float32->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_mouse_drag_delta", "ifo", false));
+	private static var lime_imgui_get_mouse_pos = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_mouse_pos", "o", false));
+	private static var lime_imgui_get_mouse_pos_on_opening_current_popup = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_mouse_pos_on_opening_current_popup", "o", false));
+	private static var lime_imgui_get_scroll_max_x = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_scroll_max_x", "f", false));
+	private static var lime_imgui_get_scroll_max_y = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_scroll_max_y", "f", false));
+	private static var lime_imgui_get_scroll_x = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_scroll_x", "f", false));
+	private static var lime_imgui_get_scroll_y = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_scroll_y", "f", false));
+	private static var lime_imgui_get_state_storage = new cpp.Callable<Void->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_get_state_storage", "d", false));
+	private static var lime_imgui_get_style = new cpp.Callable<Void->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_get_style", "d", false));
+	private static var lime_imgui_get_text_line_height = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_text_line_height", "f", false));
+	private static var lime_imgui_get_text_line_height_with_spacing = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_text_line_height_with_spacing", "f", false));
+	private static var lime_imgui_get_time = new cpp.Callable<Void->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_get_time", "d", false));
+	private static var lime_imgui_get_tree_node_to_label_spacing = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_tree_node_to_label_spacing", "f", false));
+	private static var lime_imgui_get_version = new cpp.Callable<Void->String>(cpp.Prime._loadPrime("lime", "lime_imgui_get_version", "s", false));
+	private static var lime_imgui_get_window_dock_id = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_get_window_dock_id", "i", false));
+	private static var lime_imgui_get_window_dpi_scale = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_window_dpi_scale", "f", false));
+	private static var lime_imgui_get_window_draw_list = new cpp.Callable<Void->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_get_window_draw_list", "d", false));
+	private static var lime_imgui_get_window_height = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_window_height", "f", false));
+	private static var lime_imgui_get_window_pos = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_window_pos", "o", false));
+	private static var lime_imgui_get_window_size = new cpp.Callable<Void->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_get_window_size", "o", false));
+	private static var lime_imgui_get_window_viewport = new cpp.Callable<Void->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_get_window_viewport", "d", false));
+	private static var lime_imgui_get_window_width = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_get_window_width", "f", false));
+	private static var lime_imgui_image = new cpp.Callable<Int->Float32->Float32->Float32->Float32->Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_image", "iffffffv", false));
+	private static var lime_imgui_image_button = new cpp.Callable<String->Int->Float32->Float32->Float32->Float32->Float32->Float32->Int->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_image_button", "siffffffiib", false));
+	private static var lime_imgui_image_with_bg = new cpp.Callable<Int->Float32->Float32->Float32->Float32->Float32->Float32->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_image_with_bg", "iffffffiiv", false));
+	private static var lime_imgui_indent = new cpp.Callable<Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_indent", "fv", false));
+	private static var lime_imgui_input_float = new cpp.Callable<String->cpp.Object->Float32->Float32->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_float", "soffsib", false));
+	private static var lime_imgui_input_float2 = new cpp.Callable<String->cpp.Object->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_float2", "sosib", false));
+	private static var lime_imgui_input_float3 = new cpp.Callable<String->cpp.Object->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_float3", "sosib", false));
+	private static var lime_imgui_input_float4 = new cpp.Callable<String->cpp.Object->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_float4", "sosib", false));
+	private static var lime_imgui_input_int = new cpp.Callable<String->cpp.Object->Int->Int->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_int", "soiiib", false));
+	private static var lime_imgui_input_int2 = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_int2", "soib", false));
+	private static var lime_imgui_input_int3 = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_int3", "soib", false));
+	private static var lime_imgui_input_int4 = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_int4", "soib", false));
+	private static var lime_imgui_input_multiline = new cpp.Callable<String->cpp.Object->Float32->Float32->Int->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_multiline", "soffiob", false));
+	private static var lime_imgui_input_text = new cpp.Callable<String->cpp.Object->Int->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text", "soiob", false));
+	private static var lime_imgui_input_text_callback_data_clear_selection = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_clear_selection", "dv", false));
+	private static var lime_imgui_input_text_callback_data_delete_chars = new cpp.Callable<Float->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_delete_chars", "diiv", false));
+	private static var lime_imgui_input_text_callback_data_get_buf_size = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_get_buf_size", "di", false));
+	private static var lime_imgui_input_text_callback_data_get_buf_text_len = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_get_buf_text_len", "di", false));
+	private static var lime_imgui_input_text_callback_data_get_cursor_pos = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_get_cursor_pos", "di", false));
+	private static var lime_imgui_input_text_callback_data_get_event_activated = new cpp.Callable<Float->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_get_event_activated", "db", false));
+	private static var lime_imgui_input_text_callback_data_get_event_char = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_get_event_char", "di", false));
+	private static var lime_imgui_input_text_callback_data_get_event_flag = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_get_event_flag", "di", false));
+	private static var lime_imgui_input_text_callback_data_get_event_key = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_get_event_key", "di", false));
+	private static var lime_imgui_input_text_callback_data_get_flags = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_get_flags", "di", false));
+	private static var lime_imgui_input_text_callback_data_get_id = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_get_id", "di", false));
+	private static var lime_imgui_input_text_callback_data_get_selection_end = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_get_selection_end", "di", false));
+	private static var lime_imgui_input_text_callback_data_get_selection_start = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_get_selection_start", "di", false));
+	private static var lime_imgui_input_text_callback_data_has_selection = new cpp.Callable<Float->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_has_selection", "db", false));
+	private static var lime_imgui_input_text_callback_data_insert_chars = new cpp.Callable<Float->Int->String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_insert_chars", "disv", false));
+	private static var lime_imgui_input_text_callback_data_select_all = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_select_all", "dv", false));
+	private static var lime_imgui_input_text_callback_data_set_buf_text_len = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_set_buf_text_len", "dii", false));
+	private static var lime_imgui_input_text_callback_data_set_cursor_pos = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_set_cursor_pos", "dii", false));
+	private static var lime_imgui_input_text_callback_data_set_event_char = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_set_event_char", "dii", false));
+	private static var lime_imgui_input_text_callback_data_set_selection = new cpp.Callable<Float->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_set_selection", "diiv", false));
+	private static var lime_imgui_input_text_callback_data_set_selection_end = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_set_selection_end", "dii", false));
+	private static var lime_imgui_input_text_callback_data_set_selection_start = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_callback_data_set_selection_start", "dii", false));
+	private static var lime_imgui_input_text_with_hint = new cpp.Callable<String->String->cpp.Object->Int->cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_input_text_with_hint", "ssoiob", false));
+	private static var lime_imgui_invisible_button = new cpp.Callable<String->Float32->Float32->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_invisible_button", "sffib", false));
+	private static var lime_imgui_io_get_backend_flags = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_backend_flags", "i", false));
+	private static var lime_imgui_io_get_config_debug_begin_return_value_loop = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_debug_begin_return_value_loop", "b", false));
+	private static var lime_imgui_io_get_config_debug_begin_return_value_once = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_debug_begin_return_value_once", "b", false));
+	private static var lime_imgui_io_get_config_debug_highlight_id_conflicts = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_debug_highlight_id_conflicts", "b", false));
+	private static var lime_imgui_io_get_config_debug_highlight_id_conflicts_show_item_picker = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_debug_highlight_id_conflicts_show_item_picker", "b", false));
+	private static var lime_imgui_io_get_config_debug_ignore_focus_loss = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_debug_ignore_focus_loss", "b", false));
+	private static var lime_imgui_io_get_config_debug_ini_settings = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_debug_ini_settings", "b", false));
+	private static var lime_imgui_io_get_config_debug_is_debugger_present = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_debug_is_debugger_present", "b", false));
+	private static var lime_imgui_io_get_config_docking_always_tab_bar = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_docking_always_tab_bar", "b", false));
+	private static var lime_imgui_io_get_config_docking_no_docking_over = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_docking_no_docking_over", "b", false));
+	private static var lime_imgui_io_get_config_docking_no_split = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_docking_no_split", "b", false));
+	private static var lime_imgui_io_get_config_docking_transparent_payload = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_docking_transparent_payload", "b", false));
+	private static var lime_imgui_io_get_config_docking_with_shift = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_docking_with_shift", "b", false));
+	private static var lime_imgui_io_get_config_dpi_scale_fonts = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_dpi_scale_fonts", "b", false));
+	private static var lime_imgui_io_get_config_dpi_scale_viewports = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_dpi_scale_viewports", "b", false));
+	private static var lime_imgui_io_get_config_drag_click_to_input_text = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_drag_click_to_input_text", "b", false));
+	private static var lime_imgui_io_get_config_error_recovery = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_error_recovery", "b", false));
+	private static var lime_imgui_io_get_config_error_recovery_enable_assert = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_error_recovery_enable_assert", "b", false));
+	private static var lime_imgui_io_get_config_error_recovery_enable_debug_log = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_error_recovery_enable_debug_log", "b", false));
+	private static var lime_imgui_io_get_config_error_recovery_enable_tooltip = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_error_recovery_enable_tooltip", "b", false));
+	private static var lime_imgui_io_get_config_flags = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_flags", "i", false));
+	private static var lime_imgui_io_get_config_input_text_cursor_blink = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_input_text_cursor_blink", "b", false));
+	private static var lime_imgui_io_get_config_input_text_enter_keep_active = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_input_text_enter_keep_active", "b", false));
+	private static var lime_imgui_io_get_config_mac_o_s_x_behaviors = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_mac_o_s_x_behaviors", "b", false));
+	private static var lime_imgui_io_get_config_memory_compact_timer = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_memory_compact_timer", "f", false));
+	private static var lime_imgui_io_get_config_nav_capture_keyboard = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_nav_capture_keyboard", "b", false));
+	private static var lime_imgui_io_get_config_nav_cursor_visible_always = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_nav_cursor_visible_always", "b", false));
+	private static var lime_imgui_io_get_config_nav_cursor_visible_auto = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_nav_cursor_visible_auto", "b", false));
+	private static var lime_imgui_io_get_config_nav_escape_clear_focus_item = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_nav_escape_clear_focus_item", "b", false));
+	private static var lime_imgui_io_get_config_nav_escape_clear_focus_window = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_nav_escape_clear_focus_window", "b", false));
+	private static var lime_imgui_io_get_config_nav_move_set_mouse_pos = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_nav_move_set_mouse_pos", "b", false));
+	private static var lime_imgui_io_get_config_nav_swap_gamepad_buttons = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_nav_swap_gamepad_buttons", "b", false));
+	private static var lime_imgui_io_get_config_scrollbar_scroll_by_page = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_scrollbar_scroll_by_page", "b", false));
+	private static var lime_imgui_io_get_config_viewports_no_auto_merge = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_viewports_no_auto_merge", "b", false));
+	private static var lime_imgui_io_get_config_viewports_no_decoration = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_viewports_no_decoration", "b", false));
+	private static var lime_imgui_io_get_config_viewports_no_default_parent = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_viewports_no_default_parent", "b", false));
+	private static var lime_imgui_io_get_config_viewports_no_task_bar_icon = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_viewports_no_task_bar_icon", "b", false));
+	private static var lime_imgui_io_get_config_viewports_platform_focus_sets_im_gui_focus = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_viewports_platform_focus_sets_im_gui_focus", "b", false));
+	private static var lime_imgui_io_get_config_windows_copy_contents_with_ctrl_c = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_windows_copy_contents_with_ctrl_c", "b", false));
+	private static var lime_imgui_io_get_config_windows_move_from_title_bar_only = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_windows_move_from_title_bar_only", "b", false));
+	private static var lime_imgui_io_get_config_windows_resize_from_edges = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_config_windows_resize_from_edges", "b", false));
+	private static var lime_imgui_io_get_delta_time = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_delta_time", "f", false));
+	private static var lime_imgui_io_get_display_framebuffer_scale_x = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_display_framebuffer_scale_x", "f", false));
+	private static var lime_imgui_io_get_display_framebuffer_scale_y = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_display_framebuffer_scale_y", "f", false));
+	private static var lime_imgui_io_get_display_size_x = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_display_size_x", "f", false));
+	private static var lime_imgui_io_get_display_size_y = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_display_size_y", "f", false));
+	private static var lime_imgui_io_get_font_allow_user_scaling = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_font_allow_user_scaling", "b", false));
+	private static var lime_imgui_io_get_font_default = new cpp.Callable<Void->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_font_default", "d", false));
+	private static var lime_imgui_io_get_fonts = new cpp.Callable<Void->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_fonts", "d", false));
+	private static var lime_imgui_io_get_framerate = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_framerate", "f", false));
+	private static var lime_imgui_io_get_ini_filename = new cpp.Callable<Void->String>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_ini_filename", "s", false));
+	private static var lime_imgui_io_get_ini_saving_rate = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_ini_saving_rate", "f", false));
+	private static var lime_imgui_io_get_key_alt = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_key_alt", "b", false));
+	private static var lime_imgui_io_get_key_ctrl = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_key_ctrl", "b", false));
+	private static var lime_imgui_io_get_key_repeat_delay = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_key_repeat_delay", "f", false));
+	private static var lime_imgui_io_get_key_repeat_rate = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_key_repeat_rate", "f", false));
+	private static var lime_imgui_io_get_key_shift = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_key_shift", "b", false));
+	private static var lime_imgui_io_get_key_super = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_key_super", "b", false));
+	private static var lime_imgui_io_get_log_filename = new cpp.Callable<Void->String>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_log_filename", "s", false));
+	private static var lime_imgui_io_get_metrics_active_windows = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_metrics_active_windows", "i", false));
+	private static var lime_imgui_io_get_metrics_render_indices = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_metrics_render_indices", "i", false));
+	private static var lime_imgui_io_get_metrics_render_vertices = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_metrics_render_vertices", "i", false));
+	private static var lime_imgui_io_get_metrics_render_windows = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_metrics_render_windows", "i", false));
+	private static var lime_imgui_io_get_mouse_delta_x = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_delta_x", "f", false));
+	private static var lime_imgui_io_get_mouse_delta_y = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_delta_y", "f", false));
+	private static var lime_imgui_io_get_mouse_double_click_max_dist = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_double_click_max_dist", "f", false));
+	private static var lime_imgui_io_get_mouse_double_click_time = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_double_click_time", "f", false));
+	private static var lime_imgui_io_get_mouse_down_0 = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_down_0", "b", false));
+	private static var lime_imgui_io_get_mouse_down_1 = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_down_1", "b", false));
+	private static var lime_imgui_io_get_mouse_down_2 = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_down_2", "b", false));
+	private static var lime_imgui_io_get_mouse_down_3 = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_down_3", "b", false));
+	private static var lime_imgui_io_get_mouse_down_4 = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_down_4", "b", false));
+	private static var lime_imgui_io_get_mouse_drag_threshold = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_drag_threshold", "f", false));
+	private static var lime_imgui_io_get_mouse_draw_cursor = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_draw_cursor", "b", false));
+	private static var lime_imgui_io_get_mouse_pos_x = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_pos_x", "f", false));
+	private static var lime_imgui_io_get_mouse_pos_y = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_pos_y", "f", false));
+	private static var lime_imgui_io_get_mouse_source = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_source", "i", false));
+	private static var lime_imgui_io_get_mouse_wheel = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_wheel", "f", false));
+	private static var lime_imgui_io_get_mouse_wheel_h = new cpp.Callable<Void->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_mouse_wheel_h", "f", false));
+	private static var lime_imgui_io_get_nav_active = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_nav_active", "b", false));
+	private static var lime_imgui_io_get_nav_visible = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_nav_visible", "b", false));
+	private static var lime_imgui_io_get_want_capture_keyboard = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_want_capture_keyboard", "b", false));
+	private static var lime_imgui_io_get_want_capture_mouse = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_want_capture_mouse", "b", false));
+	private static var lime_imgui_io_get_want_save_ini_settings = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_want_save_ini_settings", "b", false));
+	private static var lime_imgui_io_get_want_set_mouse_pos = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_want_set_mouse_pos", "b", false));
+	private static var lime_imgui_io_get_want_text_input = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_get_want_text_input", "b", false));
+	private static var lime_imgui_io_set_backend_flags = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_backend_flags", "ii", false));
+	private static var lime_imgui_io_set_config_debug_begin_return_value_loop = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_debug_begin_return_value_loop", "bb", false));
+	private static var lime_imgui_io_set_config_debug_begin_return_value_once = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_debug_begin_return_value_once", "bb", false));
+	private static var lime_imgui_io_set_config_debug_highlight_id_conflicts = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_debug_highlight_id_conflicts", "bb", false));
+	private static var lime_imgui_io_set_config_debug_highlight_id_conflicts_show_item_picker = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_debug_highlight_id_conflicts_show_item_picker", "bb", false));
+	private static var lime_imgui_io_set_config_debug_ignore_focus_loss = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_debug_ignore_focus_loss", "bb", false));
+	private static var lime_imgui_io_set_config_debug_ini_settings = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_debug_ini_settings", "bb", false));
+	private static var lime_imgui_io_set_config_debug_is_debugger_present = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_debug_is_debugger_present", "bb", false));
+	private static var lime_imgui_io_set_config_docking_always_tab_bar = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_docking_always_tab_bar", "bb", false));
+	private static var lime_imgui_io_set_config_docking_no_docking_over = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_docking_no_docking_over", "bb", false));
+	private static var lime_imgui_io_set_config_docking_no_split = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_docking_no_split", "bb", false));
+	private static var lime_imgui_io_set_config_docking_transparent_payload = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_docking_transparent_payload", "bb", false));
+	private static var lime_imgui_io_set_config_docking_with_shift = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_docking_with_shift", "bb", false));
+	private static var lime_imgui_io_set_config_dpi_scale_fonts = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_dpi_scale_fonts", "bb", false));
+	private static var lime_imgui_io_set_config_dpi_scale_viewports = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_dpi_scale_viewports", "bb", false));
+	private static var lime_imgui_io_set_config_drag_click_to_input_text = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_drag_click_to_input_text", "bb", false));
+	private static var lime_imgui_io_set_config_error_recovery = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_error_recovery", "bb", false));
+	private static var lime_imgui_io_set_config_error_recovery_enable_assert = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_error_recovery_enable_assert", "bb", false));
+	private static var lime_imgui_io_set_config_error_recovery_enable_debug_log = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_error_recovery_enable_debug_log", "bb", false));
+	private static var lime_imgui_io_set_config_error_recovery_enable_tooltip = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_error_recovery_enable_tooltip", "bb", false));
+	private static var lime_imgui_io_set_config_flags = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_flags", "ii", false));
+	private static var lime_imgui_io_set_config_input_text_cursor_blink = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_input_text_cursor_blink", "bb", false));
+	private static var lime_imgui_io_set_config_input_text_enter_keep_active = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_input_text_enter_keep_active", "bb", false));
+	private static var lime_imgui_io_set_config_mac_o_s_x_behaviors = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_mac_o_s_x_behaviors", "bb", false));
+	private static var lime_imgui_io_set_config_memory_compact_timer = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_memory_compact_timer", "ff", false));
+	private static var lime_imgui_io_set_config_nav_capture_keyboard = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_nav_capture_keyboard", "bb", false));
+	private static var lime_imgui_io_set_config_nav_cursor_visible_always = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_nav_cursor_visible_always", "bb", false));
+	private static var lime_imgui_io_set_config_nav_cursor_visible_auto = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_nav_cursor_visible_auto", "bb", false));
+	private static var lime_imgui_io_set_config_nav_escape_clear_focus_item = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_nav_escape_clear_focus_item", "bb", false));
+	private static var lime_imgui_io_set_config_nav_escape_clear_focus_window = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_nav_escape_clear_focus_window", "bb", false));
+	private static var lime_imgui_io_set_config_nav_move_set_mouse_pos = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_nav_move_set_mouse_pos", "bb", false));
+	private static var lime_imgui_io_set_config_nav_swap_gamepad_buttons = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_nav_swap_gamepad_buttons", "bb", false));
+	private static var lime_imgui_io_set_config_scrollbar_scroll_by_page = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_scrollbar_scroll_by_page", "bb", false));
+	private static var lime_imgui_io_set_config_viewports_no_auto_merge = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_viewports_no_auto_merge", "bb", false));
+	private static var lime_imgui_io_set_config_viewports_no_decoration = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_viewports_no_decoration", "bb", false));
+	private static var lime_imgui_io_set_config_viewports_no_default_parent = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_viewports_no_default_parent", "bb", false));
+	private static var lime_imgui_io_set_config_viewports_no_task_bar_icon = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_viewports_no_task_bar_icon", "bb", false));
+	private static var lime_imgui_io_set_config_viewports_platform_focus_sets_im_gui_focus = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_viewports_platform_focus_sets_im_gui_focus", "bb", false));
+	private static var lime_imgui_io_set_config_windows_copy_contents_with_ctrl_c = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_windows_copy_contents_with_ctrl_c", "bb", false));
+	private static var lime_imgui_io_set_config_windows_move_from_title_bar_only = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_windows_move_from_title_bar_only", "bb", false));
+	private static var lime_imgui_io_set_config_windows_resize_from_edges = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_config_windows_resize_from_edges", "bb", false));
+	private static var lime_imgui_io_set_delta_time = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_delta_time", "ff", false));
+	private static var lime_imgui_io_set_display_framebuffer_scale_x = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_display_framebuffer_scale_x", "ff", false));
+	private static var lime_imgui_io_set_display_framebuffer_scale_y = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_display_framebuffer_scale_y", "ff", false));
+	private static var lime_imgui_io_set_display_size_x = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_display_size_x", "ff", false));
+	private static var lime_imgui_io_set_display_size_y = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_display_size_y", "ff", false));
+	private static var lime_imgui_io_set_font_allow_user_scaling = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_font_allow_user_scaling", "bb", false));
+	private static var lime_imgui_io_set_font_default = new cpp.Callable<Float->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_font_default", "dd", false));
+	private static var lime_imgui_io_set_framerate = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_framerate", "ff", false));
+	private static var lime_imgui_io_set_ini_filename = new cpp.Callable<String->String>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_ini_filename", "ss", false));
+	private static var lime_imgui_io_set_ini_saving_rate = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_ini_saving_rate", "ff", false));
+	private static var lime_imgui_io_set_key_repeat_delay = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_key_repeat_delay", "ff", false));
+	private static var lime_imgui_io_set_key_repeat_rate = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_key_repeat_rate", "ff", false));
+	private static var lime_imgui_io_set_log_filename = new cpp.Callable<String->String>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_log_filename", "ss", false));
+	private static var lime_imgui_io_set_metrics_active_windows = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_metrics_active_windows", "ii", false));
+	private static var lime_imgui_io_set_metrics_render_indices = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_metrics_render_indices", "ii", false));
+	private static var lime_imgui_io_set_metrics_render_vertices = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_metrics_render_vertices", "ii", false));
+	private static var lime_imgui_io_set_metrics_render_windows = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_metrics_render_windows", "ii", false));
+	private static var lime_imgui_io_set_mouse_delta_x = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_mouse_delta_x", "ff", false));
+	private static var lime_imgui_io_set_mouse_delta_y = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_mouse_delta_y", "ff", false));
+	private static var lime_imgui_io_set_mouse_double_click_max_dist = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_mouse_double_click_max_dist", "ff", false));
+	private static var lime_imgui_io_set_mouse_double_click_time = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_mouse_double_click_time", "ff", false));
+	private static var lime_imgui_io_set_mouse_drag_threshold = new cpp.Callable<Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_mouse_drag_threshold", "ff", false));
+	private static var lime_imgui_io_set_mouse_draw_cursor = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_mouse_draw_cursor", "bb", false));
+	private static var lime_imgui_io_set_nav_active = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_nav_active", "bb", false));
+	private static var lime_imgui_io_set_nav_visible = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_nav_visible", "bb", false));
+	private static var lime_imgui_io_set_want_capture_keyboard = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_want_capture_keyboard", "bb", false));
+	private static var lime_imgui_io_set_want_capture_mouse = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_want_capture_mouse", "bb", false));
+	private static var lime_imgui_io_set_want_save_ini_settings = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_want_save_ini_settings", "bb", false));
+	private static var lime_imgui_io_set_want_set_mouse_pos = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_want_set_mouse_pos", "bb", false));
+	private static var lime_imgui_io_set_want_text_input = new cpp.Callable<Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_io_set_want_text_input", "bb", false));
+	private static var lime_imgui_is_any_item_active = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_any_item_active", "b", false));
+	private static var lime_imgui_is_any_item_focused = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_any_item_focused", "b", false));
+	private static var lime_imgui_is_any_item_hovered = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_any_item_hovered", "b", false));
+	private static var lime_imgui_is_any_window_multi_viewport = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_any_window_multi_viewport", "b", false));
+	private static var lime_imgui_is_item_activated = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_item_activated", "b", false));
+	private static var lime_imgui_is_item_active = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_item_active", "b", false));
+	private static var lime_imgui_is_item_clicked = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_item_clicked", "ib", false));
+	private static var lime_imgui_is_item_deactivated = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_item_deactivated", "b", false));
+	private static var lime_imgui_is_item_deactivated_after_edit = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_item_deactivated_after_edit", "b", false));
+	private static var lime_imgui_is_item_edited = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_item_edited", "b", false));
+	private static var lime_imgui_is_item_focused = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_item_focused", "b", false));
+	private static var lime_imgui_is_item_hovered = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_item_hovered", "ib", false));
+	private static var lime_imgui_is_item_toggled_open = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_item_toggled_open", "b", false));
+	private static var lime_imgui_is_item_visible = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_item_visible", "b", false));
+	private static var lime_imgui_is_key_chord_pressed = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_key_chord_pressed", "ib", false));
+	private static var lime_imgui_is_key_down = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_key_down", "ib", false));
+	private static var lime_imgui_is_key_pressed = new cpp.Callable<Int->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_key_pressed", "ibb", false));
+	private static var lime_imgui_is_key_released = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_key_released", "ib", false));
+	private static var lime_imgui_is_mouse_clicked = new cpp.Callable<Int->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_mouse_clicked", "ibb", false));
+	private static var lime_imgui_is_mouse_double_clicked = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_mouse_double_clicked", "ib", false));
+	private static var lime_imgui_is_mouse_down = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_mouse_down", "ib", false));
+	private static var lime_imgui_is_mouse_dragging = new cpp.Callable<Int->Float32->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_mouse_dragging", "ifb", false));
+	private static var lime_imgui_is_mouse_hovering_rect = new cpp.Callable<Float32->Float32->Float32->Float32->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_mouse_hovering_rect", "ffffbb", false));
+	private static var lime_imgui_is_mouse_pos_valid = new cpp.Callable<Float32->Float32->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_mouse_pos_valid", "ffb", false));
+	private static var lime_imgui_is_mouse_released = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_mouse_released", "ib", false));
+	private static var lime_imgui_is_mouse_released_with_delay = new cpp.Callable<Int->Float32->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_mouse_released_with_delay", "ifb", false));
+	private static var lime_imgui_is_popup_open = new cpp.Callable<String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_popup_open", "sib", false));
+	private static var lime_imgui_is_rect_visible = new cpp.Callable<Float32->Float32->Float32->Float32->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_rect_visible", "ffffb", false));
+	private static var lime_imgui_is_window_appearing = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_window_appearing", "b", false));
+	private static var lime_imgui_is_window_collapsed = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_window_collapsed", "b", false));
+	private static var lime_imgui_is_window_docked = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_window_docked", "b", false));
+	private static var lime_imgui_is_window_focused = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_window_focused", "ib", false));
+	private static var lime_imgui_is_window_hovered = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_is_window_hovered", "ib", false));
+	private static var lime_imgui_label_text = new cpp.Callable<String->String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_label_text", "ssv", false));
+	private static var lime_imgui_list_box = new cpp.Callable<String->cpp.Object->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_list_box", "sooib", false));
+	private static var lime_imgui_menu_item = new cpp.Callable<String->String->Bool->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_menu_item", "ssbbb", false));
+	private static var lime_imgui_menu_item_with_toggle = new cpp.Callable<String->String->cpp.Object->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_menu_item_with_toggle", "ssobb", false));
+	private static var lime_imgui_newline = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_newline", "v", false));
+	private static var lime_imgui_next_column = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_next_column", "v", false));
+	private static var lime_imgui_open_popup = new cpp.Callable<String->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_open_popup", "siv", false));
+	private static var lime_imgui_open_popup_on_item_click = new cpp.Callable<String->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_open_popup_on_item_click", "siv", false));
+	private static var lime_imgui_plot_histogram = new cpp.Callable<String->cpp.Object->Int->Int->String->Float32->Float32->Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_plot_histogram", "soiisffffiv", false));
+	private static var lime_imgui_plot_lines = new cpp.Callable<String->cpp.Object->Int->Int->String->Float32->Float32->Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_plot_lines", "soiisffffiv", false));
+	private static var lime_imgui_pop_clip_rect = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_pop_clip_rect", "v", false));
+	private static var lime_imgui_pop_font = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_pop_font", "v", false));
+	private static var lime_imgui_pop_id = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_pop_id", "v", false));
+	private static var lime_imgui_pop_item_flag = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_pop_item_flag", "v", false));
+	private static var lime_imgui_pop_item_width = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_pop_item_width", "v", false));
+	private static var lime_imgui_pop_style_color = new cpp.Callable<Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_pop_style_color", "iv", false));
+	private static var lime_imgui_pop_style_var = new cpp.Callable<Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_pop_style_var", "iv", false));
+	private static var lime_imgui_pop_text_wrap_pos = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_pop_text_wrap_pos", "v", false));
+	private static var lime_imgui_progress_bar = new cpp.Callable<Float32->Float32->Float32->String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_progress_bar", "fffsv", false));
+	private static var lime_imgui_push_clip_rect = new cpp.Callable<Float32->Float32->Float32->Float32->Bool->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_push_clip_rect", "ffffbv", false));
+	private static var lime_imgui_push_font = new cpp.Callable<Float->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_push_font", "dfv", false));
+	private static var lime_imgui_push_id_int = new cpp.Callable<Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_push_id_int", "iv", false));
+	private static var lime_imgui_push_id_str = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_push_id_str", "sv", false));
+	private static var lime_imgui_push_id_str2 = new cpp.Callable<String->String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_push_id_str2", "ssv", false));
+	private static var lime_imgui_push_item_flag = new cpp.Callable<Int->Bool->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_push_item_flag", "ibv", false));
+	private static var lime_imgui_push_item_width = new cpp.Callable<Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_push_item_width", "fv", false));
+	private static var lime_imgui_push_style_color = new cpp.Callable<Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_push_style_color", "iiv", false));
+	private static var lime_imgui_push_style_var = new cpp.Callable<Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_push_style_var", "ifv", false));
+	private static var lime_imgui_push_style_var2 = new cpp.Callable<Int->Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_push_style_var2", "iffv", false));
+	private static var lime_imgui_push_text_wrap_pos = new cpp.Callable<Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_push_text_wrap_pos", "fv", false));
+	private static var lime_imgui_radio_button = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_radio_button", "soib", false));
+	private static var lime_imgui_reset_mouse_drag_delta = new cpp.Callable<Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_reset_mouse_drag_delta", "iv", false));
+	private static var lime_imgui_sameline = new cpp.Callable<Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_sameline", "ffv", false));
+	private static var lime_imgui_selectable = new cpp.Callable<String->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_selectable", "sbb", false));
+	private static var lime_imgui_selectable_with_ptr = new cpp.Callable<String->cpp.Object->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_selectable_with_ptr", "soib", false));
+	private static var lime_imgui_separator = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_separator", "v", false));
+	private static var lime_imgui_separator_text = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_separator_text", "sv", false));
+	private static var lime_imgui_set_clipboard_text = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_clipboard_text", "sv", false));
+	private static var lime_imgui_set_color_edit_options = new cpp.Callable<Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_color_edit_options", "iv", false));
+	private static var lime_imgui_set_column_offset = new cpp.Callable<Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_column_offset", "ifv", false));
+	private static var lime_imgui_set_column_width = new cpp.Callable<Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_column_width", "ifv", false));
+	private static var lime_imgui_set_cursor_pos = new cpp.Callable<Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_cursor_pos", "ffv", false));
+	private static var lime_imgui_set_cursor_screen_pos = new cpp.Callable<Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_cursor_screen_pos", "ffv", false));
+	private static var lime_imgui_set_drag_drop_payload = new cpp.Callable<String->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_set_drag_drop_payload", "ssib", false));
+	private static var lime_imgui_set_item_default_focus = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_item_default_focus", "v", false));
+	private static var lime_imgui_set_item_key_owner = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_set_item_key_owner", "ib", false));
+	private static var lime_imgui_set_item_tooltip = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_item_tooltip", "sv", false));
+	private static var lime_imgui_set_keyboard_focus_here = new cpp.Callable<Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_keyboard_focus_here", "iv", false));
+	private static var lime_imgui_set_mouse_cursor = new cpp.Callable<Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_mouse_cursor", "iv", false));
+	private static var lime_imgui_set_named_window_collapsed = new cpp.Callable<String->Bool->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_named_window_collapsed", "sbiv", false));
+	private static var lime_imgui_set_named_window_focus = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_named_window_focus", "sv", false));
+	private static var lime_imgui_set_named_window_pos = new cpp.Callable<String->Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_named_window_pos", "sffiv", false));
+	private static var lime_imgui_set_named_window_size = new cpp.Callable<String->Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_named_window_size", "sffiv", false));
+	private static var lime_imgui_set_nav_cursor_visible = new cpp.Callable<Bool->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_nav_cursor_visible", "bv", false));
+	private static var lime_imgui_set_next_frame_want_capture_keyboard = new cpp.Callable<Bool->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_frame_want_capture_keyboard", "bv", false));
+	private static var lime_imgui_set_next_frame_want_capture_mouse = new cpp.Callable<Bool->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_frame_want_capture_mouse", "bv", false));
+	private static var lime_imgui_set_next_item_allow_overlap = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_item_allow_overlap", "v", false));
+	private static var lime_imgui_set_next_item_open = new cpp.Callable<Bool->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_item_open", "biv", false));
+	private static var lime_imgui_set_next_item_shortcut = new cpp.Callable<Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_item_shortcut", "iiv", false));
+	private static var lime_imgui_set_next_item_storage_id = new cpp.Callable<Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_item_storage_id", "iv", false));
+	private static var lime_imgui_set_next_item_width = new cpp.Callable<Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_item_width", "fv", false));
+	private static var lime_imgui_set_next_window_bg_alpha = new cpp.Callable<Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_window_bg_alpha", "fv", false));
+	private static var lime_imgui_set_next_window_collapsed = new cpp.Callable<Bool->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_window_collapsed", "biv", false));
+	private static var lime_imgui_set_next_window_constraints = new cpp.Callable<Float32->Float32->Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_window_constraints", "ffffv", false));
+	private static var lime_imgui_set_next_window_content_size = new cpp.Callable<Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_window_content_size", "ffv", false));
+	private static var lime_imgui_set_next_window_dock_id = new cpp.Callable<Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_window_dock_id", "iiv", false));
+	private static var lime_imgui_set_next_window_focus = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_window_focus", "v", false));
+	private static var lime_imgui_set_next_window_pos = new cpp.Callable<Float32->Float32->Int->Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_window_pos", "ffiffv", false));
+	private static var lime_imgui_set_next_window_scroll = new cpp.Callable<Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_window_scroll", "ffv", false));
+	private static var lime_imgui_set_next_window_size = new cpp.Callable<Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_window_size", "ffiv", false));
+	private static var lime_imgui_set_next_window_viewport = new cpp.Callable<Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_next_window_viewport", "iv", false));
+	private static var lime_imgui_set_scroll_from_pos_x = new cpp.Callable<Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_scroll_from_pos_x", "ffv", false));
+	private static var lime_imgui_set_scroll_from_pos_y = new cpp.Callable<Float32->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_scroll_from_pos_y", "ffv", false));
+	private static var lime_imgui_set_scroll_here_x = new cpp.Callable<Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_scroll_here_x", "fv", false));
+	private static var lime_imgui_set_scroll_here_y = new cpp.Callable<Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_scroll_here_y", "fv", false));
+	private static var lime_imgui_set_scroll_x = new cpp.Callable<Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_scroll_x", "fv", false));
+	private static var lime_imgui_set_scroll_y = new cpp.Callable<Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_scroll_y", "fv", false));
+	private static var lime_imgui_set_state_storage = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_state_storage", "dv", false));
+	private static var lime_imgui_set_tab_item_closed = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_tab_item_closed", "sv", false));
+	private static var lime_imgui_set_tooltip = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_tooltip", "sv", false));
+	private static var lime_imgui_set_window_collapsed = new cpp.Callable<Bool->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_window_collapsed", "biv", false));
+	private static var lime_imgui_set_window_focus = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_window_focus", "v", false));
+	private static var lime_imgui_set_window_pos = new cpp.Callable<Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_window_pos", "ffiv", false));
+	private static var lime_imgui_set_window_size = new cpp.Callable<Float32->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_set_window_size", "ffiv", false));
+	private static var lime_imgui_shortcut = new cpp.Callable<Int->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_shortcut", "iib", false));
+	private static var lime_imgui_show_about_window = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_show_about_window", "ov", false));
+	private static var lime_imgui_show_debug_log_window = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_show_debug_log_window", "ov", false));
+	private static var lime_imgui_show_demo_window = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_show_demo_window", "ov", false));
+	private static var lime_imgui_show_font_selector = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_show_font_selector", "sv", false));
+	private static var lime_imgui_show_id_stack_tool_window = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_show_id_stack_tool_window", "ov", false));
+	private static var lime_imgui_show_metrics_window = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_show_metrics_window", "ov", false));
+	private static var lime_imgui_show_style_editor = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_show_style_editor", "dv", false));
+	private static var lime_imgui_show_style_selector = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_show_style_selector", "sv", false));
+	private static var lime_imgui_show_user_guide = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_show_user_guide", "v", false));
+	private static var lime_imgui_slider_angle = new cpp.Callable<String->cpp.Object->Float32->Float32->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_slider_angle", "soffsib", false));
+	private static var lime_imgui_slider_float = new cpp.Callable<String->cpp.Object->Float32->Float32->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_slider_float", "soffsib", false));
+	private static var lime_imgui_slider_float2 = new cpp.Callable<String->cpp.Object->Float32->Float32->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_slider_float2", "soffsib", false));
+	private static var lime_imgui_slider_float3 = new cpp.Callable<String->cpp.Object->Float32->Float32->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_slider_float3", "soffsib", false));
+	private static var lime_imgui_slider_float4 = new cpp.Callable<String->cpp.Object->Float32->Float32->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_slider_float4", "soffsib", false));
+	private static var lime_imgui_slider_int = new cpp.Callable<String->cpp.Object->Int->Int->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_slider_int", "soiisib", false));
+	private static var lime_imgui_slider_int2 = new cpp.Callable<String->cpp.Object->Int->Int->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_slider_int2", "soiisib", false));
+	private static var lime_imgui_slider_int3 = new cpp.Callable<String->cpp.Object->Int->Int->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_slider_int3", "soiisib", false));
+	private static var lime_imgui_slider_int4 = new cpp.Callable<String->cpp.Object->Int->Int->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_slider_int4", "soiisib", false));
+	private static var lime_imgui_small_button = new cpp.Callable<String->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_small_button", "sb", false));
+	private static var lime_imgui_spacing = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_spacing", "v", false));
+	private static var lime_imgui_storage_clear = new cpp.Callable<Float->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_storage_clear", "dv", false));
+	private static var lime_imgui_storage_get_bool = new cpp.Callable<Float->Int->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_storage_get_bool", "dibb", false));
+	private static var lime_imgui_storage_get_float = new cpp.Callable<Float->Int->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_storage_get_float", "diff", false));
+	private static var lime_imgui_storage_get_int = new cpp.Callable<Float->Int->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_storage_get_int", "diii", false));
+	private static var lime_imgui_storage_set_bool = new cpp.Callable<Float->Int->Bool->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_storage_set_bool", "dibv", false));
+	private static var lime_imgui_storage_set_float = new cpp.Callable<Float->Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_storage_set_float", "difv", false));
+	private static var lime_imgui_storage_set_int = new cpp.Callable<Float->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_storage_set_int", "diiv", false));
+	private static var lime_imgui_style_get_alpha = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_alpha", "df", false));
+	private static var lime_imgui_style_get_anti_aliased_fill = new cpp.Callable<Float->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_anti_aliased_fill", "db", false));
+	private static var lime_imgui_style_get_anti_aliased_lines = new cpp.Callable<Float->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_anti_aliased_lines", "db", false));
+	private static var lime_imgui_style_get_anti_aliased_lines_use_tex = new cpp.Callable<Float->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_anti_aliased_lines_use_tex", "db", false));
+	private static var lime_imgui_style_get_button_text_align_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_button_text_align_x", "df", false));
+	private static var lime_imgui_style_get_button_text_align_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_button_text_align_y", "df", false));
+	private static var lime_imgui_style_get_cell_padding_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_cell_padding_x", "df", false));
+	private static var lime_imgui_style_get_cell_padding_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_cell_padding_y", "df", false));
+	private static var lime_imgui_style_get_child_border_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_child_border_size", "df", false));
+	private static var lime_imgui_style_get_child_rounding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_child_rounding", "df", false));
+	private static var lime_imgui_style_get_circle_tessellation_max_error = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_circle_tessellation_max_error", "df", false));
+	private static var lime_imgui_style_get_color_button_position = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_color_button_position", "di", false));
+	private static var lime_imgui_style_get_color_marker_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_color_marker_size", "df", false));
+	private static var lime_imgui_style_get_colors = new cpp.Callable<Float->Int->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_colors", "dio", false));
+	private static var lime_imgui_style_get_columns_min_spacing = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_columns_min_spacing", "df", false));
+	private static var lime_imgui_style_get_curve_tessellation_tol = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_curve_tessellation_tol", "df", false));
+	private static var lime_imgui_style_get_disabled_alpha = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_disabled_alpha", "df", false));
+	private static var lime_imgui_style_get_display_safe_area_padding_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_display_safe_area_padding_x", "df", false));
+	private static var lime_imgui_style_get_display_safe_area_padding_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_display_safe_area_padding_y", "df", false));
+	private static var lime_imgui_style_get_display_window_padding_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_display_window_padding_x", "df", false));
+	private static var lime_imgui_style_get_display_window_padding_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_display_window_padding_y", "df", false));
+	private static var lime_imgui_style_get_docking_node_has_close_button = new cpp.Callable<Float->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_docking_node_has_close_button", "db", false));
+	private static var lime_imgui_style_get_docking_separator_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_docking_separator_size", "df", false));
+	private static var lime_imgui_style_get_drag_drop_target_border_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_drag_drop_target_border_size", "df", false));
+	private static var lime_imgui_style_get_drag_drop_target_padding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_drag_drop_target_padding", "df", false));
+	private static var lime_imgui_style_get_drag_drop_target_rounding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_drag_drop_target_rounding", "df", false));
+	private static var lime_imgui_style_get_font_scale_dpi = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_font_scale_dpi", "df", false));
+	private static var lime_imgui_style_get_font_scale_main = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_font_scale_main", "df", false));
+	private static var lime_imgui_style_get_font_size_base = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_font_size_base", "df", false));
+	private static var lime_imgui_style_get_frame_border_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_frame_border_size", "df", false));
+	private static var lime_imgui_style_get_frame_padding_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_frame_padding_x", "df", false));
+	private static var lime_imgui_style_get_frame_padding_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_frame_padding_y", "df", false));
+	private static var lime_imgui_style_get_frame_rounding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_frame_rounding", "df", false));
+	private static var lime_imgui_style_get_grab_min_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_grab_min_size", "df", false));
+	private static var lime_imgui_style_get_grab_rounding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_grab_rounding", "df", false));
+	private static var lime_imgui_style_get_hover_delay_normal = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_hover_delay_normal", "df", false));
+	private static var lime_imgui_style_get_hover_delay_short = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_hover_delay_short", "df", false));
+	private static var lime_imgui_style_get_hover_flags_for_tooltip_mouse = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_hover_flags_for_tooltip_mouse", "di", false));
+	private static var lime_imgui_style_get_hover_flags_for_tooltip_nav = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_hover_flags_for_tooltip_nav", "di", false));
+	private static var lime_imgui_style_get_hover_stationary_delay = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_hover_stationary_delay", "df", false));
+	private static var lime_imgui_style_get_image_border_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_image_border_size", "df", false));
+	private static var lime_imgui_style_get_image_rounding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_image_rounding", "df", false));
+	private static var lime_imgui_style_get_indent_spacing = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_indent_spacing", "df", false));
+	private static var lime_imgui_style_get_item_inner_spacing_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_item_inner_spacing_x", "df", false));
+	private static var lime_imgui_style_get_item_inner_spacing_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_item_inner_spacing_y", "df", false));
+	private static var lime_imgui_style_get_item_spacing_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_item_spacing_x", "df", false));
+	private static var lime_imgui_style_get_item_spacing_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_item_spacing_y", "df", false));
+	private static var lime_imgui_style_get_log_slider_deadzone = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_log_slider_deadzone", "df", false));
+	private static var lime_imgui_style_get_mouse_cursor_scale = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_mouse_cursor_scale", "df", false));
+	private static var lime_imgui_style_get_popup_border_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_popup_border_size", "df", false));
+	private static var lime_imgui_style_get_popup_rounding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_popup_rounding", "df", false));
+	private static var lime_imgui_style_get_scrollbar_padding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_scrollbar_padding", "df", false));
+	private static var lime_imgui_style_get_scrollbar_rounding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_scrollbar_rounding", "df", false));
+	private static var lime_imgui_style_get_scrollbar_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_scrollbar_size", "df", false));
+	private static var lime_imgui_style_get_selectable_text_align_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_selectable_text_align_x", "df", false));
+	private static var lime_imgui_style_get_selectable_text_align_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_selectable_text_align_y", "df", false));
+	private static var lime_imgui_style_get_separator_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_separator_size", "df", false));
+	private static var lime_imgui_style_get_separator_text_align_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_separator_text_align_x", "df", false));
+	private static var lime_imgui_style_get_separator_text_align_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_separator_text_align_y", "df", false));
+	private static var lime_imgui_style_get_separator_text_border_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_separator_text_border_size", "df", false));
+	private static var lime_imgui_style_get_separator_text_padding_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_separator_text_padding_x", "df", false));
+	private static var lime_imgui_style_get_separator_text_padding_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_separator_text_padding_y", "df", false));
+	private static var lime_imgui_style_get_tab_bar_border_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_tab_bar_border_size", "df", false));
+	private static var lime_imgui_style_get_tab_bar_overline_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_tab_bar_overline_size", "df", false));
+	private static var lime_imgui_style_get_tab_border_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_tab_border_size", "df", false));
+	private static var lime_imgui_style_get_tab_close_button_min_width_selected = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_tab_close_button_min_width_selected", "df", false));
+	private static var lime_imgui_style_get_tab_close_button_min_width_unselected = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_tab_close_button_min_width_unselected", "df", false));
+	private static var lime_imgui_style_get_tab_min_width_base = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_tab_min_width_base", "df", false));
+	private static var lime_imgui_style_get_tab_min_width_shrink = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_tab_min_width_shrink", "df", false));
+	private static var lime_imgui_style_get_tab_rounding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_tab_rounding", "df", false));
+	private static var lime_imgui_style_get_table_angled_headers_angle = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_table_angled_headers_angle", "df", false));
+	private static var lime_imgui_style_get_table_angled_headers_text_align_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_table_angled_headers_text_align_x", "df", false));
+	private static var lime_imgui_style_get_table_angled_headers_text_align_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_table_angled_headers_text_align_y", "df", false));
+	private static var lime_imgui_style_get_touch_extra_padding_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_touch_extra_padding_x", "df", false));
+	private static var lime_imgui_style_get_touch_extra_padding_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_touch_extra_padding_y", "df", false));
+	private static var lime_imgui_style_get_tree_lines_flags = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_tree_lines_flags", "di", false));
+	private static var lime_imgui_style_get_tree_lines_rounding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_tree_lines_rounding", "df", false));
+	private static var lime_imgui_style_get_tree_lines_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_tree_lines_size", "df", false));
+	private static var lime_imgui_style_get_window_border_hover_padding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_window_border_hover_padding", "df", false));
+	private static var lime_imgui_style_get_window_border_size = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_window_border_size", "df", false));
+	private static var lime_imgui_style_get_window_menu_button_position = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_window_menu_button_position", "di", false));
+	private static var lime_imgui_style_get_window_min_size_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_window_min_size_x", "df", false));
+	private static var lime_imgui_style_get_window_min_size_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_window_min_size_y", "df", false));
+	private static var lime_imgui_style_get_window_padding_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_window_padding_x", "df", false));
+	private static var lime_imgui_style_get_window_padding_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_window_padding_y", "df", false));
+	private static var lime_imgui_style_get_window_rounding = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_window_rounding", "df", false));
+	private static var lime_imgui_style_get_window_title_align_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_window_title_align_x", "df", false));
+	private static var lime_imgui_style_get_window_title_align_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_get_window_title_align_y", "df", false));
+	private static var lime_imgui_style_set_alpha = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_alpha", "dff", false));
+	private static var lime_imgui_style_set_anti_aliased_fill = new cpp.Callable<Float->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_anti_aliased_fill", "dbb", false));
+	private static var lime_imgui_style_set_anti_aliased_lines = new cpp.Callable<Float->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_anti_aliased_lines", "dbb", false));
+	private static var lime_imgui_style_set_anti_aliased_lines_use_tex = new cpp.Callable<Float->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_anti_aliased_lines_use_tex", "dbb", false));
+	private static var lime_imgui_style_set_button_text_align_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_button_text_align_x", "dff", false));
+	private static var lime_imgui_style_set_button_text_align_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_button_text_align_y", "dff", false));
+	private static var lime_imgui_style_set_cell_padding_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_cell_padding_x", "dff", false));
+	private static var lime_imgui_style_set_cell_padding_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_cell_padding_y", "dff", false));
+	private static var lime_imgui_style_set_child_border_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_child_border_size", "dff", false));
+	private static var lime_imgui_style_set_child_rounding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_child_rounding", "dff", false));
+	private static var lime_imgui_style_set_circle_tessellation_max_error = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_circle_tessellation_max_error", "dff", false));
+	private static var lime_imgui_style_set_color_button_position = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_color_button_position", "dii", false));
+	private static var lime_imgui_style_set_color_marker_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_color_marker_size", "dff", false));
+	private static var lime_imgui_style_set_colors = new cpp.Callable<Float->Int->cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_colors", "dioo", false));
+	private static var lime_imgui_style_set_columns_min_spacing = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_columns_min_spacing", "dff", false));
+	private static var lime_imgui_style_set_curve_tessellation_tol = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_curve_tessellation_tol", "dff", false));
+	private static var lime_imgui_style_set_disabled_alpha = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_disabled_alpha", "dff", false));
+	private static var lime_imgui_style_set_display_safe_area_padding_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_display_safe_area_padding_x", "dff", false));
+	private static var lime_imgui_style_set_display_safe_area_padding_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_display_safe_area_padding_y", "dff", false));
+	private static var lime_imgui_style_set_display_window_padding_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_display_window_padding_x", "dff", false));
+	private static var lime_imgui_style_set_display_window_padding_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_display_window_padding_y", "dff", false));
+	private static var lime_imgui_style_set_docking_node_has_close_button = new cpp.Callable<Float->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_docking_node_has_close_button", "dbb", false));
+	private static var lime_imgui_style_set_docking_separator_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_docking_separator_size", "dff", false));
+	private static var lime_imgui_style_set_drag_drop_target_border_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_drag_drop_target_border_size", "dff", false));
+	private static var lime_imgui_style_set_drag_drop_target_padding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_drag_drop_target_padding", "dff", false));
+	private static var lime_imgui_style_set_drag_drop_target_rounding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_drag_drop_target_rounding", "dff", false));
+	private static var lime_imgui_style_set_font_scale_dpi = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_font_scale_dpi", "dff", false));
+	private static var lime_imgui_style_set_font_scale_main = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_font_scale_main", "dff", false));
+	private static var lime_imgui_style_set_font_size_base = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_font_size_base", "dff", false));
+	private static var lime_imgui_style_set_frame_border_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_frame_border_size", "dff", false));
+	private static var lime_imgui_style_set_frame_padding_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_frame_padding_x", "dff", false));
+	private static var lime_imgui_style_set_frame_padding_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_frame_padding_y", "dff", false));
+	private static var lime_imgui_style_set_frame_rounding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_frame_rounding", "dff", false));
+	private static var lime_imgui_style_set_grab_min_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_grab_min_size", "dff", false));
+	private static var lime_imgui_style_set_grab_rounding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_grab_rounding", "dff", false));
+	private static var lime_imgui_style_set_hover_delay_normal = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_hover_delay_normal", "dff", false));
+	private static var lime_imgui_style_set_hover_delay_short = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_hover_delay_short", "dff", false));
+	private static var lime_imgui_style_set_hover_flags_for_tooltip_mouse = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_hover_flags_for_tooltip_mouse", "dii", false));
+	private static var lime_imgui_style_set_hover_flags_for_tooltip_nav = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_hover_flags_for_tooltip_nav", "dii", false));
+	private static var lime_imgui_style_set_hover_stationary_delay = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_hover_stationary_delay", "dff", false));
+	private static var lime_imgui_style_set_image_border_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_image_border_size", "dff", false));
+	private static var lime_imgui_style_set_image_rounding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_image_rounding", "dff", false));
+	private static var lime_imgui_style_set_indent_spacing = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_indent_spacing", "dff", false));
+	private static var lime_imgui_style_set_item_inner_spacing_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_item_inner_spacing_x", "dff", false));
+	private static var lime_imgui_style_set_item_inner_spacing_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_item_inner_spacing_y", "dff", false));
+	private static var lime_imgui_style_set_item_spacing_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_item_spacing_x", "dff", false));
+	private static var lime_imgui_style_set_item_spacing_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_item_spacing_y", "dff", false));
+	private static var lime_imgui_style_set_log_slider_deadzone = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_log_slider_deadzone", "dff", false));
+	private static var lime_imgui_style_set_mouse_cursor_scale = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_mouse_cursor_scale", "dff", false));
+	private static var lime_imgui_style_set_popup_border_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_popup_border_size", "dff", false));
+	private static var lime_imgui_style_set_popup_rounding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_popup_rounding", "dff", false));
+	private static var lime_imgui_style_set_scrollbar_padding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_scrollbar_padding", "dff", false));
+	private static var lime_imgui_style_set_scrollbar_rounding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_scrollbar_rounding", "dff", false));
+	private static var lime_imgui_style_set_scrollbar_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_scrollbar_size", "dff", false));
+	private static var lime_imgui_style_set_selectable_text_align_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_selectable_text_align_x", "dff", false));
+	private static var lime_imgui_style_set_selectable_text_align_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_selectable_text_align_y", "dff", false));
+	private static var lime_imgui_style_set_separator_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_separator_size", "dff", false));
+	private static var lime_imgui_style_set_separator_text_align_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_separator_text_align_x", "dff", false));
+	private static var lime_imgui_style_set_separator_text_align_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_separator_text_align_y", "dff", false));
+	private static var lime_imgui_style_set_separator_text_border_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_separator_text_border_size", "dff", false));
+	private static var lime_imgui_style_set_separator_text_padding_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_separator_text_padding_x", "dff", false));
+	private static var lime_imgui_style_set_separator_text_padding_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_separator_text_padding_y", "dff", false));
+	private static var lime_imgui_style_set_tab_bar_border_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_tab_bar_border_size", "dff", false));
+	private static var lime_imgui_style_set_tab_bar_overline_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_tab_bar_overline_size", "dff", false));
+	private static var lime_imgui_style_set_tab_border_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_tab_border_size", "dff", false));
+	private static var lime_imgui_style_set_tab_close_button_min_width_selected = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_tab_close_button_min_width_selected", "dff", false));
+	private static var lime_imgui_style_set_tab_close_button_min_width_unselected = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_tab_close_button_min_width_unselected", "dff", false));
+	private static var lime_imgui_style_set_tab_min_width_base = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_tab_min_width_base", "dff", false));
+	private static var lime_imgui_style_set_tab_min_width_shrink = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_tab_min_width_shrink", "dff", false));
+	private static var lime_imgui_style_set_tab_rounding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_tab_rounding", "dff", false));
+	private static var lime_imgui_style_set_table_angled_headers_angle = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_table_angled_headers_angle", "dff", false));
+	private static var lime_imgui_style_set_table_angled_headers_text_align_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_table_angled_headers_text_align_x", "dff", false));
+	private static var lime_imgui_style_set_table_angled_headers_text_align_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_table_angled_headers_text_align_y", "dff", false));
+	private static var lime_imgui_style_set_touch_extra_padding_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_touch_extra_padding_x", "dff", false));
+	private static var lime_imgui_style_set_touch_extra_padding_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_touch_extra_padding_y", "dff", false));
+	private static var lime_imgui_style_set_tree_lines_flags = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_tree_lines_flags", "dii", false));
+	private static var lime_imgui_style_set_tree_lines_rounding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_tree_lines_rounding", "dff", false));
+	private static var lime_imgui_style_set_tree_lines_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_tree_lines_size", "dff", false));
+	private static var lime_imgui_style_set_window_border_hover_padding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_window_border_hover_padding", "dff", false));
+	private static var lime_imgui_style_set_window_border_size = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_window_border_size", "dff", false));
+	private static var lime_imgui_style_set_window_menu_button_position = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_window_menu_button_position", "dii", false));
+	private static var lime_imgui_style_set_window_min_size_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_window_min_size_x", "dff", false));
+	private static var lime_imgui_style_set_window_min_size_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_window_min_size_y", "dff", false));
+	private static var lime_imgui_style_set_window_padding_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_window_padding_x", "dff", false));
+	private static var lime_imgui_style_set_window_padding_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_window_padding_y", "dff", false));
+	private static var lime_imgui_style_set_window_rounding = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_window_rounding", "dff", false));
+	private static var lime_imgui_style_set_window_title_align_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_window_title_align_x", "dff", false));
+	private static var lime_imgui_style_set_window_title_align_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_style_set_window_title_align_y", "dff", false));
+	private static var lime_imgui_tab_item_button = new cpp.Callable<String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_tab_item_button", "sib", false));
+	private static var lime_imgui_table_angled_headers_row = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_table_angled_headers_row", "v", false));
+	private static var lime_imgui_table_column_sort_specs_get_column_index = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_table_column_sort_specs_get_column_index", "di", false));
+	private static var lime_imgui_table_column_sort_specs_get_column_user_id = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_table_column_sort_specs_get_column_user_id", "di", false));
+	private static var lime_imgui_table_column_sort_specs_get_sort_direction = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_table_column_sort_specs_get_sort_direction", "di", false));
+	private static var lime_imgui_table_column_sort_specs_get_sort_order = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_table_column_sort_specs_get_sort_order", "di", false));
+	private static var lime_imgui_table_get_column_count = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_table_get_column_count", "i", false));
+	private static var lime_imgui_table_get_column_flags = new cpp.Callable<Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_table_get_column_flags", "ii", false));
+	private static var lime_imgui_table_get_column_index = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_table_get_column_index", "i", false));
+	private static var lime_imgui_table_get_column_name = new cpp.Callable<Int->String>(cpp.Prime._loadPrime("lime", "lime_imgui_table_get_column_name", "is", false));
+	private static var lime_imgui_table_get_hovered_column = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_table_get_hovered_column", "i", false));
+	private static var lime_imgui_table_get_row_index = new cpp.Callable<Void->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_table_get_row_index", "i", false));
+	private static var lime_imgui_table_get_sort_specs = new cpp.Callable<Void->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_table_get_sort_specs", "d", false));
+	private static var lime_imgui_table_header = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_table_header", "sv", false));
+	private static var lime_imgui_table_headers_row = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_table_headers_row", "v", false));
+	private static var lime_imgui_table_next_column = new cpp.Callable<Void->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_table_next_column", "b", false));
+	private static var lime_imgui_table_next_row = new cpp.Callable<Int->Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_table_next_row", "ifv", false));
+	private static var lime_imgui_table_set_bg_color = new cpp.Callable<Int->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_table_set_bg_color", "iiiv", false));
+	private static var lime_imgui_table_set_column_enabled = new cpp.Callable<Int->Bool->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_table_set_column_enabled", "ibv", false));
+	private static var lime_imgui_table_set_column_index = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_table_set_column_index", "ib", false));
+	private static var lime_imgui_table_setup_column = new cpp.Callable<String->Int->Float32->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_table_setup_column", "sifiv", false));
+	private static var lime_imgui_table_setup_scroll_freeze = new cpp.Callable<Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_table_setup_scroll_freeze", "iiv", false));
+	private static var lime_imgui_table_sort_specs_get_specs = new cpp.Callable<Float->Int->Float>(cpp.Prime._loadPrime("lime", "lime_imgui_table_sort_specs_get_specs", "did", false));
+	private static var lime_imgui_table_sort_specs_get_specs_count = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_table_sort_specs_get_specs_count", "di", false));
+	private static var lime_imgui_table_sort_specs_get_specs_dirty = new cpp.Callable<Float->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_table_sort_specs_get_specs_dirty", "db", false));
+	private static var lime_imgui_table_sort_specs_set_specs_count = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_table_sort_specs_set_specs_count", "dii", false));
+	private static var lime_imgui_table_sort_specs_set_specs_dirty = new cpp.Callable<Float->Bool->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_table_sort_specs_set_specs_dirty", "dbb", false));
+	private static var lime_imgui_text = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_text", "sv", false));
+	private static var lime_imgui_text_colored = new cpp.Callable<Int->String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_text_colored", "isv", false));
+	private static var lime_imgui_text_disabled = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_text_disabled", "sv", false));
+	private static var lime_imgui_text_link = new cpp.Callable<String->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_text_link", "sb", false));
+	private static var lime_imgui_text_link_open_url = new cpp.Callable<String->String->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_text_link_open_url", "ssb", false));
+	private static var lime_imgui_text_unformatted = new cpp.Callable<String->String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_text_unformatted", "ssv", false));
+	private static var lime_imgui_text_wrapped = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_text_wrapped", "sv", false));
+	private static var lime_imgui_tree_node = new cpp.Callable<String->String->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_tree_node", "ssb", false));
+	private static var lime_imgui_tree_node_ex = new cpp.Callable<String->Int->String->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_tree_node_ex", "sisb", false));
+	private static var lime_imgui_tree_node_get_open = new cpp.Callable<Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_tree_node_get_open", "ib", false));
+	private static var lime_imgui_tree_pop = new cpp.Callable<Void->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_tree_pop", "v", false));
+	private static var lime_imgui_tree_push = new cpp.Callable<String->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_tree_push", "sv", false));
+	private static var lime_imgui_unindent = new cpp.Callable<Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_imgui_unindent", "fv", false));
+	private static var lime_imgui_viewport_get_dpi_scale = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_dpi_scale", "df", false));
+	private static var lime_imgui_viewport_get_flags = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_flags", "di", false));
+	private static var lime_imgui_viewport_get_framebuffer_scale_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_framebuffer_scale_x", "df", false));
+	private static var lime_imgui_viewport_get_framebuffer_scale_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_framebuffer_scale_y", "df", false));
+	private static var lime_imgui_viewport_get_id = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_id", "di", false));
+	private static var lime_imgui_viewport_get_parent_viewport_id = new cpp.Callable<Float->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_parent_viewport_id", "di", false));
+	private static var lime_imgui_viewport_get_pos_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_pos_x", "df", false));
+	private static var lime_imgui_viewport_get_pos_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_pos_y", "df", false));
+	private static var lime_imgui_viewport_get_size_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_size_x", "df", false));
+	private static var lime_imgui_viewport_get_size_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_size_y", "df", false));
+	private static var lime_imgui_viewport_get_work_pos_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_work_pos_x", "df", false));
+	private static var lime_imgui_viewport_get_work_pos_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_work_pos_y", "df", false));
+	private static var lime_imgui_viewport_get_work_size_x = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_work_size_x", "df", false));
+	private static var lime_imgui_viewport_get_work_size_y = new cpp.Callable<Float->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_get_work_size_y", "df", false));
+	private static var lime_imgui_viewport_set_dpi_scale = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_dpi_scale", "dff", false));
+	private static var lime_imgui_viewport_set_flags = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_flags", "dii", false));
+	private static var lime_imgui_viewport_set_framebuffer_scale_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_framebuffer_scale_x", "dff", false));
+	private static var lime_imgui_viewport_set_framebuffer_scale_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_framebuffer_scale_y", "dff", false));
+	private static var lime_imgui_viewport_set_id = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_id", "dii", false));
+	private static var lime_imgui_viewport_set_parent_viewport_id = new cpp.Callable<Float->Int->Int>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_parent_viewport_id", "dii", false));
+	private static var lime_imgui_viewport_set_pos_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_pos_x", "dff", false));
+	private static var lime_imgui_viewport_set_pos_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_pos_y", "dff", false));
+	private static var lime_imgui_viewport_set_size_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_size_x", "dff", false));
+	private static var lime_imgui_viewport_set_size_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_size_y", "dff", false));
+	private static var lime_imgui_viewport_set_work_pos_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_work_pos_x", "dff", false));
+	private static var lime_imgui_viewport_set_work_pos_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_work_pos_y", "dff", false));
+	private static var lime_imgui_viewport_set_work_size_x = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_work_size_x", "dff", false));
+	private static var lime_imgui_viewport_set_work_size_y = new cpp.Callable<Float->Float32->Float32>(cpp.Prime._loadPrime("lime", "lime_imgui_viewport_set_work_size_y", "dff", false));
+	private static var lime_imgui_vslider_float = new cpp.Callable<String->Float32->Float32->cpp.Object->Float32->Float32->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_vslider_float", "sffoffsib", false));
+	private static var lime_imgui_vslider_int = new cpp.Callable<String->Float32->Float32->cpp.Object->Int->Int->String->Int->Bool>(cpp.Prime._loadPrime("lime", "lime_imgui_vslider_int", "sffoiisib", false));
+	private static var lime_opus_file_channel_count = new cpp.Callable<cpp.Object->Int>(cpp.Prime._loadPrime("lime", "lime_opus_file_channel_count",
+		"oi", false));
+	private static var lime_opus_file_decode = new cpp.Callable<cpp.Object->cpp.Object->Int->Int->Int>(cpp.Prime._loadPrime("lime",
+		"lime_opus_file_decode", "ooiii", false));
+	private static var lime_opus_file_free = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_opus_file_free", "ov", false));
+	private static var lime_opus_file_from_bytes = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_opus_file_from_bytes",
+		"oo", false));
+	private static var lime_opus_file_from_file = new cpp.Callable<String->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_opus_file_from_file", "so",
+		false));
+	private static var lime_opus_file_seek = new cpp.Callable<cpp.Object->cpp.Object->cpp.Object->Int>(cpp.Prime._loadPrime("lime",
+		"lime_opus_file_seek", "oooi", false));
+	private static var lime_opus_file_seekable = new cpp.Callable<cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_opus_file_seekable", "ob", false));
+	private static var lime_opus_file_tell = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_opus_file_tell", "oo", false));
+	private static var lime_opus_file_total = new cpp.Callable<cpp.Object->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_opus_file_total", "oo",
+		false));
+	private static var lime_vorbis_file_decode = new cpp.Callable<cpp.Object->cpp.Object->Int->Int->Int->Int>(cpp.Prime._loadPrime("lime",
+		"lime_vorbis_file_decode", "ooiiii", false));
+	private static var lime_al_delete_effect = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_al_delete_effect", "ov", false));
+	private static var lime_al_delete_filter = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_al_delete_filter", "ov", false));
+	private static var lime_al_delete_auxiliary_effect_slot = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime",
+		"lime_al_delete_auxiliary_effect_slot", "ov", false));
+	private static var lime_alc_get_string_list = new cpp.Callable<cpp.Object->Int->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_alc_get_string_list", "oio", false));
+	private static var lime_alc_is_extension_present = new cpp.Callable<cpp.Object->String->Bool>(cpp.Prime._loadPrime("lime", "lime_alc_is_extension_present", "osb",
+		false));
+	private static var lime_alc_capture_open_device = new cpp.Callable<String->Int->Int->Int->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_alc_capture_open_device",
+		"siiio", false));
+	private static var lime_alc_capture_close_device = new cpp.Callable<cpp.Object->Bool>(cpp.Prime._loadPrime("lime", "lime_alc_capture_close_device", "ob",
+		false));
+	private static var lime_alc_capture_start = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_alc_capture_start", "ov",
+		false));
+	private static var lime_alc_capture_stop = new cpp.Callable<cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_alc_capture_stop", "ov",
+		false));
+	private static var lime_alc_capture_samples = new cpp.Callable<cpp.Object->cpp.Object->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_alc_capture_samples",
+		"ooiv", false));
+	private static var lime_alc_get_doublev_soft = new cpp.Callable<cpp.Object->Int->Int->cpp.Object>(cpp.Prime._loadPrime("lime", "lime_alc_get_doublev_soft",
+		"oiio", false));
 	#end
 	#if (neko || cppia)
 	private static var lime_application_create = CFFI.load("lime", "lime_application_create", 0);
@@ -680,6 +1659,8 @@ class NativeCFFI
 	private static var lime_font_set_size = CFFI.load("lime", "lime_font_set_size", 3);
 	private static var lime_gamepad_add_mappings = CFFI.load("lime", "lime_gamepad_add_mappings", 1);
 	private static var lime_gamepad_get_device_guid = CFFI.load("lime", "lime_gamepad_get_device_guid", 1);
+	private static var lime_gamepad_rumble = CFFI.load("lime", "lime_gamepad_rumble", 4);
+	private static var lime_gamepad_set_led = CFFI.load("lime", "lime_gamepad_set_led", 4);
 	private static var lime_gamepad_get_device_name = CFFI.load("lime", "lime_gamepad_get_device_name", 1);
 	private static var lime_gamepad_event_manager_register = CFFI.load("lime", "lime_gamepad_event_manager_register", 2);
 	private static var lime_gzip_compress = CFFI.load("lime", "lime_gzip_compress", 2);
@@ -707,6 +1688,8 @@ class NativeCFFI
 	private static var lime_joystick_get_num_axes = CFFI.load("lime", "lime_joystick_get_num_axes", 1);
 	private static var lime_joystick_get_num_buttons = CFFI.load("lime", "lime_joystick_get_num_buttons", 1);
 	private static var lime_joystick_get_num_hats = CFFI.load("lime", "lime_joystick_get_num_hats", 1);
+	private static var lime_joystick_rumble = CFFI.load("lime", "lime_joystick_rumble", 4);
+	private static var lime_joystick_set_led = CFFI.load("lime", "lime_joystick_set_led", 4);
 	private static var lime_joystick_event_manager_register = CFFI.load("lime", "lime_joystick_event_manager_register", 2);
 	private static var lime_jpeg_decode_bytes = CFFI.load("lime", "lime_jpeg_decode_bytes", 3);
 	private static var lime_jpeg_decode_file = CFFI.load("lime", "lime_jpeg_decode_file", 3);
@@ -722,6 +1705,8 @@ class NativeCFFI
 	private static var lime_png_decode_file = CFFI.load("lime", "lime_png_decode_file", 3);
 	private static var lime_render_event_manager_register = CFFI.load("lime", "lime_render_event_manager_register", 2);
 	private static var lime_sensor_event_manager_register = CFFI.load("lime", "lime_sensor_event_manager_register", 2);
+	private static var lime_system_get_hint = CFFI.load("lime", "lime_system_get_hint", 1);
+	private static var lime_system_set_hint = CFFI.load("lime", "lime_system_set_hint", 2);
 	private static var lime_system_get_allow_screen_timeout = CFFI.load("lime", "lime_system_get_allow_screen_timeout", 0);
 	private static var lime_system_set_allow_screen_timeout = CFFI.load("lime", "lime_system_set_allow_screen_timeout", 1);
 	private static var lime_system_get_device_model = CFFI.load("lime", "lime_system_get_device_model", 0);
@@ -1009,6 +1994,10 @@ class NativeCFFI
 		return null;
 	}
 
+	@:hlNative("lime", "hl_gamepad_rumble") private static function lime_gamepad_rumble(id:Int, lowFrequencyRumble:Float, highFrequencyRumble:Float, duration:Int):Void {}
+
+	@:hlNative("lime", "hl_gamepad_set_led") private static function lime_gamepad_set_led(id:Int, red:Int, green:Int, blue:Int):Void {}
+
 	@:hlNative("lime", "hl_gamepad_get_device_name") private static function lime_gamepad_get_device_name(id:Int):hl.Bytes
 	{
 		return null;
@@ -1110,6 +2099,10 @@ class NativeCFFI
 		return 0;
 	}
 
+	@:hlNative("lime", "hl_joystick_rumble") private static function lime_joystick_rumble(id:Int, lowFrequencyRumble:Float, highFrequencyRumble:Float, duration:Int):Void {}
+
+	@:hlNative("lime", "hl_joystick_set_led") private static function lime_joystick_set_led(id:Int, red:Int, green:Int, blue:Int):Void {}
+
 	@:hlNative("lime", "hl_joystick_get_num_hats") private static function lime_joystick_get_num_hats(id:Int):Int
 	{
 		return 0;
@@ -1173,6 +2166,13 @@ class NativeCFFI
 
 	@:hlNative("lime", "hl_sensor_event_manager_register") private static function lime_sensor_event_manager_register(callback:Void->Void,
 		eventObject:SensorEventInfo):Void {}
+
+	@:hlNative("lime", "hl_system_get_hint") private static function lime_system_get_hint(key:String):hl.Bytes
+	{
+		return null;
+	}
+
+	@:hlNative("lime", "hl_system_set_hint") private static function lime_system_set_hint(key:String, value:String):Void {}
 
 	@:hlNative("lime", "hl_system_get_allow_screen_timeout") private static function lime_system_get_allow_screen_timeout():Bool
 	{
@@ -1625,7 +2625,7 @@ class NativeCFFI
 
 	@:cffi private static function lime_al_source3f(source:CFFIPointer, param:Int, value1:Float32, value2:Float32, value3:Float32):Void;
 
-	@:cffi private static function lime_al_source3i(source:CFFIPointer, param:Int, value1:Dynamic, value2:Int, value3:Int):Void;
+	@:cffi private static function lime_al_source3i(source:CFFIPointer, param:Int, value1:Dynamic, value2:Int, value3:Dynamic):Void;
 
 	@:cffi private static function lime_al_sourcef(source:CFFIPointer, param:Int, value:Float32):Void;
 
@@ -1799,8 +2799,8 @@ class NativeCFFI
 		"lime_al_source_unqueue_buffers", "oio", false));
 	private static var lime_al_source3f = new cpp.Callable<cpp.Object->Int->cpp.Float32->cpp.Float32->cpp.Float32->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_al_source3f", "oifffv", false));
-	private static var lime_al_source3i = new cpp.Callable<cpp.Object->Int->cpp.Object->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_al_source3i",
-		"oioiiv", false));
+	private static var lime_al_source3i = new cpp.Callable<cpp.Object->Int->cpp.Object->Int->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_al_source3i",
+		"oioiov", false));
 	private static var lime_al_sourcef = new cpp.Callable<cpp.Object->Int->cpp.Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_al_sourcef", "oifv",
 		false));
 	private static var lime_al_sourcefv = new cpp.Callable<cpp.Object->Int->cpp.Object->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_al_sourcefv", "oiov",
@@ -2241,7 +3241,7 @@ class NativeCFFI
 		value3:hl.F32):Void {}
 
 	@:hlNative("lime", "hl_al_source3i") private static function lime_al_source3i(source:CFFIPointer, param:Int, value1:Dynamic, value2:Int,
-		value3:Int):Void {}
+		value3:Dynamic):Void {}
 
 	@:hlNative("lime", "hl_al_sourcef") private static function lime_al_sourcef(source:CFFIPointer, param:Int, value:hl.F32):Void {}
 
@@ -3653,6 +4653,8 @@ class NativeCFFI
 
 	@:cffi private static function lime_gl_clear_color(red:Float32, green:Float32, blue:Float32, alpha:Float32):Void;
 
+	@:cffi private static function lime_gl_clear_depth(depth:Float32):Void;
+
 	@:cffi private static function lime_gl_clear_depthf(depth:Float32):Void;
 
 	@:cffi private static function lime_gl_clear_stencil(s:Int):Void;
@@ -4191,6 +5193,7 @@ class NativeCFFI
 		"oiiii", false));
 	private static var lime_gl_clear_color = new cpp.Callable<cpp.Float32->cpp.Float32->cpp.Float32->cpp.Float32->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_gl_clear_color", "ffffv", false));
+	private static var lime_gl_clear_depth = new cpp.Callable<cpp.Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_gl_clear_depth", "fv", false));
 	private static var lime_gl_clear_depthf = new cpp.Callable<cpp.Float32->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_gl_clear_depthf", "fv", false));
 	private static var lime_gl_clear_stencil = new cpp.Callable<Int->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_gl_clear_stencil", "iv", false));
 	private static var lime_gl_color_mask = new cpp.Callable<Bool->Bool->Bool->Bool->cpp.Void>(cpp.Prime._loadPrime("lime", "lime_gl_color_mask", "bbbbv",
@@ -4616,6 +5619,7 @@ class NativeCFFI
 	private static var lime_gl_clear_bufferuiv = CFFI.load("lime", "lime_gl_clear_bufferuiv", 3);
 	private static var lime_gl_client_wait_sync = CFFI.load("lime", "lime_gl_client_wait_sync", 4);
 	private static var lime_gl_clear_color = CFFI.load("lime", "lime_gl_clear_color", 4);
+	private static var lime_gl_clear_depth = CFFI.load("lime", "lime_gl_clear_depth", 1);
 	private static var lime_gl_clear_depthf = CFFI.load("lime", "lime_gl_clear_depthf", 1);
 	private static var lime_gl_clear_stencil = CFFI.load("lime", "lime_gl_clear_stencil", 1);
 	private static var lime_gl_color_mask = CFFI.load("lime", "lime_gl_color_mask", 4);
@@ -4930,6 +5934,8 @@ class NativeCFFI
 	}
 
 	@:hlNative("lime", "hl_gl_clear_color") private static function lime_gl_clear_color(red:hl.F32, green:hl.F32, blue:hl.F32, alpha:hl.F32):Void {}
+
+	@:hlNative("lime", "hl_gl_clear_depth") private static function lime_gl_clear_depth(depth:hl.F32):Void {}
 
 	@:hlNative("lime", "hl_gl_clear_depthf") private static function lime_gl_clear_depthf(depth:hl.F32):Void {}
 
@@ -5699,6 +6705,8 @@ class NativeCFFI
 
 	@:cffi private static function lime_hb_buffer_add_codepoints(buffer:CFFIPointer, text:DataPointer, textLength:Int, itemOffset:Int, itemLength:Int):Void;
 
+	@:cffi private static function lime_hb_buffer_add_hxstring(buffer:CFFIPointer, text:String, itemOffset:Int, itemLength:Int):Void;
+
 	@:cffi private static function lime_hb_buffer_add_utf8(buffer:CFFIPointer, text:String, itemOffset:Int, itemLength:Int):Void;
 
 	@:cffi private static function lime_hb_buffer_add_utf16(buffer:CFFIPointer, text:DataPointer, textLength:Int, itemOffset:Int, itemLength:Int):Void;
@@ -5915,6 +6923,8 @@ class NativeCFFI
 		false));
 	private static var lime_hb_buffer_add_codepoints = new cpp.Callable<cpp.Object->lime.utils.DataPointer->Int->Int->Int->
 		cpp.Void>(cpp.Prime._loadPrime("lime", "lime_hb_buffer_add_codepoints", "odiiiv", false));
+	private static var lime_hb_buffer_add_hxstring = new cpp.Callable<cpp.Object->String->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime",
+		"lime_hb_buffer_add_hxstring", "osiiv", false));
 	private static var lime_hb_buffer_add_utf8 = new cpp.Callable<cpp.Object->String->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime",
 		"lime_hb_buffer_add_utf8", "osiiv", false));
 	private static var lime_hb_buffer_add_utf16 = new cpp.Callable<cpp.Object->lime.utils.DataPointer->Int->Int->Int->cpp.Void>(cpp.Prime._loadPrime("lime",
@@ -6095,6 +7105,7 @@ class NativeCFFI
 	private static var lime_hb_buffer_add:Dynamic->Int->Int->Void = CFFI.load("lime", "lime_hb_buffer_add", 3);
 	private static var lime_hb_buffer_add_codepoints:Dynamic->lime.utils.DataPointer->Int->Int->Int->Void = CFFI.load("lime", "lime_hb_buffer_add_codepoints",
 		5);
+	private static var lime_hb_buffer_add_hxstring:Dynamic->String->Int->Int->Void = CFFI.load("lime", "lime_hb_buffer_add_hxstring", 4);
 	private static var lime_hb_buffer_add_utf8:Dynamic->String->Int->Int->Void = CFFI.load("lime", "lime_hb_buffer_add_utf8", 4);
 	private static var lime_hb_buffer_add_utf16:Dynamic->lime.utils.DataPointer->Int->Int->Int->Void = CFFI.load("lime", "lime_hb_buffer_add_utf16", 5);
 	private static var lime_hb_buffer_add_utf32:Dynamic->lime.utils.DataPointer->Int->Int->Int->Void = CFFI.load("lime", "lime_hb_buffer_add_utf32", 5);
@@ -6245,6 +7256,9 @@ class NativeCFFI
 
 	@:hlNative("lime", "hl_hb_buffer_add_codepoints") private static function lime_hb_buffer_add_codepoints(buffer:CFFIPointer, text:DataPointer,
 		textLength:Int, itemOffset:Int, itemLength:Int):Void {}
+
+	@:hlNative("lime", "hl_hb_buffer_add_hxstring") private static function lime_hb_buffer_add_hxstring(buffer:CFFIPointer, text:String, itemOffset:Int,
+		itemLength:Int):Void {}
 
 	@:hlNative("lime", "hl_hb_buffer_add_utf8") private static function lime_hb_buffer_add_utf8(buffer:CFFIPointer, text:String, itemOffset:Int,
 		itemLength:Int):Void {}

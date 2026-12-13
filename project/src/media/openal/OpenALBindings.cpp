@@ -15,6 +15,10 @@
 #include <system/CFFI.h>
 #include <system/CFFIPointer.h>
 #include <system/Mutex.h>
+#include <system/ValuePointer.h>
+#ifndef ALC_API_NOEXCEPT17
+#define ALC_API_NOEXCEPT17
+#endif
 #include <utils/ArrayBufferView.h>
 #include <list>
 #include <map>
@@ -33,6 +37,29 @@ namespace lime {
 	std::map<ALuint, void*> alObjects;
 	std::map<void*, void*> alcObjects;
 	Mutex al_gc_mutex;
+
+	#ifdef LIME_OPENALSOFT
+	static ValuePointer* alSoftEventCallback;
+
+	typedef void (ALC_APIENTRY *LPEVENTPROCTYPESOFT)(ALCenum eventType, ALCenum deviceType, ALCdevice* device, ALCsizei length, const ALCchar* message, void* userParam);
+	typedef void (ALC_APIENTRY *LPEVENTCALLBACKSOFT)(LPEVENTPROCTYPESOFT callback, void* userParam);
+	static LPEVENTCALLBACKSOFT p_alcEventCallbackSOFT = NULL;
+	typedef ALCboolean (ALC_APIENTRY *LPEVENTCONTROLSOFT)(ALCsizei count, const ALCenum* events, ALCboolean enable);
+	typedef ALCdevice* (ALC_APIENTRY *LPREOPENDEVICESOFT)(ALCdevice* device, const ALCchar* name, const ALCint* attribs);
+	static LPEVENTCONTROLSOFT p_alcEventControlSOFT = NULL;
+	static LPREOPENDEVICESOFT p_alcReopenDeviceSOFT = NULL;
+	static bool alcEventProcsLoaded = false;
+
+	static void loadAlcEventProcs() {
+
+		if (alcEventProcsLoaded) return;
+		alcEventProcsLoaded = true;
+		p_alcEventCallbackSOFT = (LPEVENTCALLBACKSOFT)alcGetProcAddress (NULL, "alcEventCallbackSOFT");
+		p_alcEventControlSOFT = (LPEVENTCONTROLSOFT)alcGetProcAddress (NULL, "alcEventControlSOFT");
+		p_alcReopenDeviceSOFT = (LPREOPENDEVICESOFT)alcGetProcAddress (NULL, "alcReopenDeviceSOFT");
+
+	}
+	#endif
 
 
 	#ifdef LIME_OPENALSOFT
@@ -2893,26 +2920,47 @@ namespace lime {
 	}
 
 
-	void lime_al_source3i (value source, int param, value value1, int value2, int value3) {
+	void lime_al_source3i (value source, int param, value value1, int value2, value value3) {
 
 		ALuint id = (ALuint)(uintptr_t)val_data (source);
 		ALuint data1;
+		ALuint data3;
 
 		#ifdef LIME_OPENALSOFT
 		if (param == AL_AUXILIARY_SEND_FILTER) {
 
-			data1 = (ALuint)(uintptr_t)val_data (value1);
+			if (val_is_null (value1)) {
+
+				data1 = 0;
+			
+			} else {
+
+				data1 = (ALuint)(uintptr_t)val_data (value1);
+
+			}
+
+			if (val_is_null (value3)) {
+
+				data3 = 0;
+
+			} else {
+
+				data3 = (ALuint)(uintptr_t)val_data (value3);
+
+			}
 
 		} else {
 
 			data1 = val_int (value1);
+			data3 = val_int (value3);
 
 		}
 		#else
 		data1 = val_int (value1);
+		data3 = val_int (value3);
 		#endif
 
-		alSource3i (id, param, data1, value2, value3);
+		alSource3i (id, param, data1, value2, data3);
 
 	}
 
@@ -3514,6 +3562,488 @@ namespace lime {
 
 
 
+
+	value lime_alc_get_string_list (value device, int param) {
+
+		#ifdef ALC_ENUMERATE_ALL_EXT
+		ALCdevice* alcDevice = val_is_null (device) ? 0 : (ALCdevice*)(uintptr_t)val_data (device);
+		const char* values = alcGetString (alcDevice, param);
+
+		if (!values) {
+			return alloc_array (0);
+		}
+
+		int count = 0;
+		const char* ptr = values;
+		while (*ptr) {
+			count++;
+			ptr += strlen (ptr) + 1;
+		}
+
+		value result = alloc_array (count);
+		ptr = values;
+		count = 0;
+		while (*ptr) {
+			val_array_set_i (result, count, alloc_string (ptr));
+			count++;
+			ptr += strlen (ptr) + 1;
+		}
+
+		return result;
+		#else
+		return alloc_array (0);
+		#endif
+
+	}
+
+
+	HL_PRIM varray* HL_NAME(hl_alc_get_string_list) (HL_CFFIPointer* device, int param) {
+
+		#ifdef ALC_ENUMERATE_ALL_EXT
+		ALCdevice* alcDevice = device ? (ALCdevice*)(uintptr_t)device->ptr : 0;
+		const char* values = alcGetString (alcDevice, param);
+
+		if (!values) {
+			return hl_alloc_array (&hlt_bytes, 0);
+		}
+
+		int count = 0;
+		const char* ptr = values;
+		while (*ptr) {
+			count++;
+			ptr += strlen (ptr) + 1;
+		}
+
+		varray* result = hl_alloc_array(&hlt_bytes, count);
+		ptr = values;
+		count = 0;
+		while (*ptr) {
+			char* _result = (char*)malloc (strlen (ptr) + 1);
+			strcpy (_result, ptr);
+			hl_aptr (result, vbyte*)[count] = (vbyte*)_result;
+			count++;
+			ptr += strlen (ptr) + 1;
+		}
+
+		return result;
+		#else
+		return hl_alloc_array (&hlt_bytes, 0);
+		#endif
+
+	}
+
+	bool lime_alc_is_extension_present (value device, HxString extname) {
+
+		#ifdef LIME_OPENALSOFT
+		if (val_is_null (device)) return alcIsExtensionPresent (0, extname.__s);
+
+		ALCdevice* alcDevice = (ALCdevice*)(uintptr_t)val_data (device);
+		return alcIsExtensionPresent (alcDevice, extname.__s);
+		#else
+		return false;
+		#endif
+
+	}
+
+
+	HL_PRIM bool HL_NAME(hl_alc_is_extension_present) (HL_CFFIPointer* device, hl_vstring* extname) {
+
+		#ifdef LIME_OPENALSOFT
+		if (!device) return alcIsExtensionPresent (0, extname ? hl_to_utf8 (extname->bytes) : NULL);
+
+		ALCdevice* alcDevice = (ALCdevice*)(uintptr_t)device->ptr;
+		return alcIsExtensionPresent (alcDevice, extname ? hl_to_utf8 (extname->bytes) : NULL);
+		#else
+		return false;
+		#endif
+
+	}
+
+	#ifdef LIME_OPENALSOFT
+	void ALC_APIENTRY alsoft_callback_function(ALCenum eventType, ALCenum deviceType, ALCdevice* device, ALCsizei length, const ALCchar* message, void* userParam) ALC_API_NOEXCEPT17 {
+
+		gc_set_top_of_stack((int*)99, true);
+
+		if (alSoftEventCallback) {
+
+			value ptrDevice;
+			al_gc_mutex.Lock ();
+
+			if (alcObjects.find (device) != alcObjects.end ()) {
+
+				ptrDevice = (value)alcObjects[device];
+
+			}
+			else {
+
+				ptrDevice = CFFIPointer ((void*)(uintptr_t)device, gc_alc_object);
+				alcObjects[device] = ptrDevice;
+
+			}
+
+			al_gc_mutex.Unlock ();
+
+			alSoftEventCallback->Call (alloc_int ((int)eventType), alloc_int ((int)deviceType), ptrDevice, message ? alloc_string (message) : alloc_null ());
+
+		}
+
+		gc_set_top_of_stack((int*)0, true);
+
+	}
+
+	void ALC_APIENTRY hl_alsoft_callback_function(ALCenum eventType, ALCenum deviceType, ALCdevice* device, ALCsizei length, const ALCchar* message, void* userParam) ALC_API_NOEXCEPT17 {
+
+		bool thread_registered = false;
+
+		vdynamic *ret = NULL;
+
+		if (!hl_get_thread ()) {
+
+			hl_register_thread (&ret);
+
+			thread_registered = true;
+
+		}
+
+		if (alSoftEventCallback) {
+
+			HL_CFFIPointer* ptrDevice;
+			al_gc_mutex.Lock ();
+
+			if (alcObjects.find (device) != alcObjects.end ()) {
+
+				ptrDevice = (HL_CFFIPointer*)alcObjects[device];
+
+			}
+			else {
+
+				ptrDevice = HLCFFIPointer ((void*)(uintptr_t)device, (hl_finalizer)gc_alc_object);
+				alcObjects[device] = ptrDevice;
+
+			}
+
+			al_gc_mutex.Unlock ();
+
+			vdynamic* _eventType = hl_alloc_dynamic (&hlt_i32);
+			_eventType->v.i = (int)eventType;
+
+			vdynamic* _deviceType = hl_alloc_dynamic (&hlt_i32);
+			_deviceType->v.i = (int)deviceType;
+
+			vdynamic* _message = hl_alloc_dynamic (&hlt_bytes);
+			_message->v.bytes = (vbyte*)message;
+
+			alSoftEventCallback->Call (_eventType, _deviceType, ptrDevice, _message);
+
+		}
+
+		if (thread_registered)
+			hl_unregister_thread ();
+
+	}
+	#endif
+
+	void lime_alc_event_callback_soft(value callback) {
+
+		#ifdef LIME_OPENALSOFT
+		if (alSoftEventCallback) {
+
+			delete alSoftEventCallback;
+
+		}
+
+		alSoftEventCallback = new ValuePointer (callback);
+
+		loadAlcEventProcs ();
+		if (p_alcEventCallbackSOFT) p_alcEventCallbackSOFT (alsoft_callback_function, NULL);
+		#endif
+
+	}
+
+
+	HL_PRIM void HL_NAME(hl_alc_event_callback_soft) (vclosure* callback) {
+
+		#ifdef LIME_OPENALSOFT
+		if (alSoftEventCallback) {
+
+			delete alSoftEventCallback;
+
+		}
+
+		alSoftEventCallback = new ValuePointer (callback);
+
+		loadAlcEventProcs ();
+		if (p_alcEventCallbackSOFT) p_alcEventCallbackSOFT (hl_alsoft_callback_function, NULL);
+		#endif
+
+	}
+
+	value lime_alc_capture_open_device (HxString devicename, int frequency, int format, int buffersize) {
+
+		ALCdevice* alcDevice = alcCaptureOpenDevice (devicename.__s, frequency, format, buffersize);
+
+		value ptr = CFFIPointer (alcDevice, gc_alc_object);
+		alcObjects[alcDevice] = ptr;
+		return ptr;
+
+	}
+
+
+	HL_PRIM HL_CFFIPointer* HL_NAME(hl_alc_capture_open_device) (hl_vstring* devicename, int frequency, int format, int buffersize) {
+
+		ALCdevice* alcDevice = alcCaptureOpenDevice (devicename ? (char*)hl_to_utf8 ((const uchar*)devicename->bytes) : 0, frequency, format, buffersize);
+
+		HL_CFFIPointer* ptr = HLCFFIPointer (alcDevice, (hl_finalizer)hl_gc_alc_object);
+		alcObjects[alcDevice] = ptr;
+		return ptr;
+
+	}
+
+	bool lime_alc_capture_close_device (value device) {
+
+		al_gc_mutex.Lock ();
+		ALCdevice* alcDevice = (ALCdevice*)val_data (device);
+		alcObjects.erase (alcDevice);
+		al_gc_mutex.Unlock ();
+
+		return alcCaptureCloseDevice (alcDevice);
+
+	}
+
+
+	HL_PRIM bool HL_NAME(hl_alc_capture_close_device) (HL_CFFIPointer* device) {
+
+		al_gc_mutex.Lock ();
+		ALCdevice* alcDevice = (ALCdevice*)device->ptr;
+		alcObjects.erase (alcDevice);
+		al_gc_mutex.Unlock ();
+
+		return alcCaptureCloseDevice (alcDevice);
+
+	}
+
+	void lime_alc_capture_start (value device) {
+
+		ALCdevice* alcDevice = (ALCdevice*)val_data (device);
+		alcCaptureStart (alcDevice);
+
+	}
+
+
+	HL_PRIM void HL_NAME(hl_alc_capture_start) (HL_CFFIPointer* device) {
+
+		ALCdevice* alcDevice = (ALCdevice*)device->ptr;
+		alcCaptureStart (alcDevice);
+
+	}
+
+	void lime_alc_capture_stop (value device) {
+
+		ALCdevice* alcDevice = (ALCdevice*)val_data (device);
+		alcCaptureStop (alcDevice);
+
+	}
+
+
+	HL_PRIM void HL_NAME(hl_alc_capture_stop) (HL_CFFIPointer* device) {
+
+		ALCdevice* alcDevice = (ALCdevice*)device->ptr;
+		alcCaptureStop (alcDevice);
+
+	}
+
+	void lime_alc_capture_samples (value device, value buffer, int samples) {
+
+		ALCdevice* alcDevice = (ALCdevice*)val_data (device);
+		Bytes bytes (buffer);
+		alcCaptureSamples (alcDevice, bytes.b, samples);
+
+	}
+
+
+	HL_PRIM void HL_NAME(hl_alc_capture_samples) (HL_CFFIPointer* device, Bytes* buffer, int samples) {
+
+		ALCdevice* alcDevice = (ALCdevice*)device->ptr;
+		alcCaptureSamples (alcDevice, buffer->b, samples);
+
+	}
+
+	value lime_alc_get_doublev_soft (value device, int param, int count) {
+
+		#ifdef LIME_OPENALSOFT
+		ALCdevice* alcDevice = val_is_null (device) ? 0 : (ALCdevice*)(uintptr_t)val_data (device);
+
+		ALCint64SOFT* values = new ALCint64SOFT[count];
+		alcGetInteger64vSOFT (alcDevice, param, count, values);
+
+		value result = alloc_array (count);
+
+		for (int i = 0; i < count; i++) {
+
+			val_array_set_i (result, i, alloc_float (values[i]));
+
+		}
+
+		delete[] values;
+		return result;
+		#else
+		return alloc_array (0);
+		#endif
+
+	}
+
+
+	HL_PRIM varray* HL_NAME(hl_alc_get_doublev_soft) (HL_CFFIPointer* device, int param, int count) {
+
+		#ifdef LIME_OPENALSOFT
+		ALCdevice* alcDevice = device ? (ALCdevice*)(uintptr_t)device->ptr : 0;
+
+		ALCint64SOFT* values = new ALCint64SOFT[count];
+		alcGetInteger64vSOFT (alcDevice, param, count, values);
+
+		varray* result = hl_alloc_array (&hlt_f64, count);
+
+		for (int i = 0; i < count; i++) {
+
+			hl_aptr (result, double)[i] = (double)values[i];
+
+		}
+
+		return result;
+		#else
+		return hl_alloc_array(&hlt_f64, 0);
+		#endif
+
+	}
+
+
+
+
+	value lime_al_get_sourcedv_soft (value source, int param, int count) {
+
+		#ifdef LIME_OPENALSOFT
+		ALuint id = (ALuint)(uintptr_t)val_data (source);
+		ALdouble* values = new ALdouble[count];
+		alGetSourcedvSOFT (id, param, values);
+
+		value result = alloc_array (count);
+
+		for (int i = 0; i < count; i++) {
+
+			val_array_set_i (result, i, alloc_float (values[i]));
+
+		}
+
+		delete[] values;
+		return result;
+		#else
+		return alloc_null();
+		#endif
+
+	}
+
+
+	HL_PRIM varray* HL_NAME(hl_al_get_sourcedv_soft) (HL_CFFIPointer* source, int param, int count) {
+
+		#ifdef LIME_OPENALSOFT
+		ALuint id = (ALuint)(uintptr_t)source->ptr;
+		varray* result = hl_alloc_array (&hlt_f64, count);
+		alGetSourcedvSOFT (id, param, hl_aptr (result, double));
+		return result;
+		#else
+		return NULL;
+		#endif
+
+	}
+
+	void lime_alc_event_control_soft(int count, value events, bool enable) {
+
+		#ifdef LIME_OPENALSOFT
+		if (!val_is_null (events)) {
+
+			int size = val_array_size (events);
+			ALenum* eventsArray = new ALenum[size];
+
+			for (int i = 0; i < size; ++i) {
+
+				eventsArray[i] = (ALenum)val_int (val_array_i(events, i));
+
+			}
+
+			loadAlcEventProcs ();
+			if (p_alcEventControlSOFT) p_alcEventControlSOFT ((ALsizei)count, eventsArray, enable ? ALC_TRUE : ALC_FALSE);
+			delete[] eventsArray;
+
+		}
+		#endif
+
+	}
+
+
+	HL_PRIM void HL_NAME(hl_alc_event_control_soft) (int count, varray* events, bool enable) {
+
+		#ifdef LIME_OPENALSOFT
+		if (events) {
+
+			loadAlcEventProcs ();
+			if (p_alcEventControlSOFT) p_alcEventControlSOFT (count, hl_aptr (events, int), enable ? ALC_TRUE : ALC_FALSE);
+
+		}
+		#endif
+
+	}
+
+	bool lime_alc_reopen_device_soft(value device, HxString devicename, value attributes) {
+
+		#ifdef LIME_OPENALSOFT
+		ALCdevice* alcDevice = (ALCdevice*)(uintptr_t)val_data (device);
+
+		if (!val_is_null (attributes)) {
+
+			int size = val_array_size (attributes);
+			ALint* data = new ALint[size];
+
+			for (int i = 0; i < size; ++i) {
+
+				data[i] = (ALint)val_int (val_array_i (attributes, i));
+
+			}
+
+			loadAlcEventProcs ();
+			ALCdevice* result = p_alcReopenDeviceSOFT ? p_alcReopenDeviceSOFT (alcDevice, devicename.__s, data) : nullptr;
+			delete[] data;
+			return result != nullptr;
+
+		}
+		else {
+
+			loadAlcEventProcs ();
+			ALCdevice* result = p_alcReopenDeviceSOFT ? p_alcReopenDeviceSOFT (alcDevice, devicename.__s, nullptr) : nullptr;
+			return result != nullptr;
+
+		}
+
+		return false;
+		#else
+		return false;
+		#endif
+
+	}
+
+
+	HL_PRIM bool HL_NAME(hl_alc_reopen_device_soft) (HL_CFFIPointer* device, hl_vstring* devicename, varray* attributes) {
+
+		#ifdef LIME_OPENALSOFT
+		ALCdevice* alcDevice = (ALCdevice*)(uintptr_t)device->ptr;
+		loadAlcEventProcs ();
+		ALCdevice* result = p_alcReopenDeviceSOFT ? p_alcReopenDeviceSOFT (alcDevice, devicename ? hl_to_utf8 (devicename->bytes) : NULL, attributes ? hl_aptr (attributes, ALCint) : NULL) : nullptr;
+		return result != nullptr;
+		#else
+		return false;
+		#endif
+
+	}
+
 	DEFINE_PRIME3v (lime_al_auxf);
 	DEFINE_PRIME3v (lime_al_auxfv);
 	DEFINE_PRIME3v (lime_al_auxi);
@@ -3624,6 +4154,18 @@ namespace lime {
 	DEFINE_PRIME2 (lime_alc_get_string);
 	DEFINE_PRIME1 (lime_alc_make_context_current);
 	DEFINE_PRIME1 (lime_alc_open_device);
+DEFINE_PRIME2 (lime_alc_get_string_list);
+DEFINE_PRIME3 (lime_al_get_sourcedv_soft);
+DEFINE_PRIME3v (lime_alc_event_control_soft);
+DEFINE_PRIME3 (lime_alc_reopen_device_soft);
+DEFINE_PRIME2 (lime_alc_is_extension_present);
+DEFINE_PRIME1v (lime_alc_event_callback_soft);
+DEFINE_PRIME4 (lime_alc_capture_open_device);
+DEFINE_PRIME1 (lime_alc_capture_close_device);
+DEFINE_PRIME1v (lime_alc_capture_start);
+DEFINE_PRIME1v (lime_alc_capture_stop);
+DEFINE_PRIME3v (lime_alc_capture_samples);
+DEFINE_PRIME3 (lime_alc_get_doublev_soft);
 	DEFINE_PRIME1v (lime_alc_pause_device);
 	DEFINE_PRIME1v (lime_alc_process_context);
 	DEFINE_PRIME1v (lime_alc_resume_device);

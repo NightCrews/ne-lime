@@ -13,6 +13,8 @@ typedef WindowAttributes =
 	@:optional public var frameRate:Float;
 	@:optional public var fullscreen:Bool;
 	@:optional public var height:Int;
+	@:optional public var framePacerMode:WindowFramePacerMode;
+
 	@:optional public var hidden:Bool;
 	@:optional public var maximized:Bool;
 	@:optional public var minimized:Bool;

@@ -38,6 +38,8 @@ class Window
 	public var element(default, null):#if (js && html5) Element #else Dynamic #end;
 	#end
 
+	public var nativeHandle(get, never):Dynamic;
+
 	/**
 	 * The current frame rate (measured in frames-per-second) of the window.
 	 *
@@ -45,6 +47,8 @@ class Window
 	 * perform more quickly on displays with a higher refresh rate
 	**/
 	public var frameRate(get, set):Float;
+
+	public var framePacerMode(get, set):WindowFramePacerMode;
 
 	public var fullscreen(get, set):Bool;
 	public var height(get, set):Int;
@@ -60,7 +64,11 @@ class Window
 	public var onActivate(default, null) = new Event<Void->Void>();
 	public var onClose(default, null) = new Event<Void->Void>();
 	public var onDeactivate(default, null) = new Event<Void->Void>();
-	public var onDropFile(default, null) = new Event<String->Void>();
+	public var onDropFile(default, null) = new Event<String->String->Float->Float->Void>();
+	public var onDropText(default, null) = new Event<String->String->Float->Float->Void>();
+	public var onDropBegin(default, null) = new Event<Void->Void>();
+	public var onDropComplete(default, null) = new Event<Float->Float->Void>();
+	public var onDropPosition(default, null) = new Event<Float->Float->Void>();
 	public var onEnter(default, null) = new Event<Void->Void>();
 	public var onExpose(default, null) = new Event<Void->Void>();
 	public var onFocusIn(default, null) = new Event<Void->Void>();
@@ -73,10 +81,14 @@ class Window
 	**/
 	public var onKeyDown(default, null) = new Event<KeyCode->KeyModifier->Void>();
 
+	public var onKeyDownPrecise(default, null) = new Event<KeyCode->KeyModifier->haxe.Int64->Void>();
+
 	/**
 		Fired when the user releases a key that was down.
 	**/
 	public var onKeyUp(default, null) = new Event<KeyCode->KeyModifier->Void>();
+
+	public var onKeyUpPrecise(default, null) = new Event<KeyCode->KeyModifier->haxe.Int64->Void>();
 
 	public var onLeave(default, null) = new Event<Void->Void>();
 
@@ -143,12 +155,16 @@ class Window
 	public var x(get, set):Int;
 	public var y(get, set):Int;
 
+	public var alwaysOnTop(get, set):Bool;
+
 	@:allow(openfl.display.Stage)
 	@:allow(lime.app.Application)
 	@:allow(lime._internal.backend.html5.HTML5Window)
 	private var clickCount:Int = 0;
 
 	@:noCompletion private var __attributes:WindowAttributes;
+	@:noCompletion private var __framePacerMode:WindowFramePacerMode = AUTO;
+	@:noCompletion private var __alwaysOnTop:Bool;
 	@:noCompletion private var __backend:WindowBackend;
 	@:noCompletion private var __borderless:Bool;
 	@:noCompletion private var __fullscreen:Bool;
@@ -179,6 +195,7 @@ class Window
 				"display": {get: p.get_display},
 				"displayMode": {get: p.get_displayMode, set: p.set_displayMode},
 				"frameRate": {get: p.get_frameRate, set: p.set_frameRate},
+				"framePacerMode": {get: p.get_framePacerMode, set: p.set_framePacerMode},
 				"fullscreen": {get: p.get_fullscreen, set: p.set_fullscreen},
 				"height": {get: p.get_height, set: p.set_height},
 				"maxHeight": {get: p.get_maxHeight, set: p.set_maxHeight},
@@ -193,6 +210,7 @@ class Window
 				"textInputEnabled": {get: p.get_textInputEnabled, set: p.set_textInputEnabled},
 				"title": {get: p.get_title, set: p.set_title},
 				"visible": {get: p.get_visible, set: p.set_visible},
+				"alwaysOnTop": {get: p.get_alwaysOnTop, set: p.set_alwaysOnTop},
 				"width": {get: p.get_width, set: p.set_width},
 				"x": {get: p.get_x, set: p.set_y},
 				"y": {get: p.get_x, set: p.set_y}
@@ -214,6 +232,7 @@ class Window
 		__x = 0;
 		__y = 0;
 		__title = Reflect.hasField(__attributes, "title") ? __attributes.title : "";
+		__framePacerMode = Reflect.hasField(__attributes, "framePacerMode") ? __attributes.framePacerMode : AUTO;
 		id = -1;
 
 		__backend = new WindowBackend(this);
@@ -446,6 +465,11 @@ class Window
 		__y = y;
 	}
 
+	public function setVSyncMode(mode:lime.ui.WindowVSyncMode):Bool
+	{
+		return __backend.setVSyncMode(mode);
+	}
+
 	public function readPixels(rect:Rectangle = null):Image
 	{
 		return __backend.readPixels(rect);
@@ -557,6 +581,35 @@ class Window
 	@:noCompletion private inline function get_frameRate():Float
 	{
 		return __backend.getFrameRate();
+	}
+
+	@:noCompletion private function get_nativeHandle():Dynamic
+	{
+		return __backend.getNativeHandle();
+	}
+
+	@:noCompletion private inline function get_framePacerMode():WindowFramePacerMode
+	{
+		return __framePacerMode;
+	}
+
+	@:noCompletion private function set_framePacerMode(value:WindowFramePacerMode):WindowFramePacerMode
+	{
+		if (__backend.setFramePacerMode(value))
+		{
+			__framePacerMode = value;
+		}
+		return __framePacerMode;
+	}
+
+	@:noCompletion private inline function get_alwaysOnTop():Bool
+	{
+		return __alwaysOnTop;
+	}
+
+	@:noCompletion private function set_alwaysOnTop(value:Bool):Bool
+	{
+		return __alwaysOnTop = __backend.setAlwaysOnTop(value);
 	}
 
 	@:noCompletion private inline function set_frameRate(value:Float):Float

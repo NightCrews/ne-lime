@@ -306,6 +306,108 @@ import lime.utils.Log;
 		future.value = value;
 		return future;
 	}
+
+	public static function all<T>(futures:Array<Future<T>>):Future<Array<T>>
+	{
+		var promise:Promise<Array<T>> = new Promise<Array<T>>();
+		var results:Array<T> = [];
+
+		if (futures.length == 0)
+		{
+			promise.complete(results);
+			return promise.future;
+		}
+
+		for (future in futures)
+		{
+			future.onComplete(function(result)
+			{
+				results.push(result);
+				if (results.length == futures.length)
+				{
+					promise.complete(results);
+				}
+			});
+			future.onError(promise.error);
+		}
+
+		return promise.future;
+	}
+
+	public static function allResolved<T>(futures:Array<Future<T>>):Future<Array<Future<T>>>
+	{
+		var promise:Promise<Array<Future<T>>> = new Promise<Array<Future<T>>>();
+
+		if (futures.length == 0)
+		{
+			promise.complete(futures);
+			return promise.future;
+		}
+
+		var resolved:Int = 0;
+
+		for (future in futures)
+		{
+			future.onComplete(function(value)
+			{
+				resolved += 1;
+				if (resolved == futures.length)
+				{
+					promise.complete(futures);
+				}
+			});
+			future.onError(function(error)
+			{
+				resolved += 1;
+				if (resolved == futures.length)
+				{
+					promise.complete(futures);
+				}
+			});
+		}
+
+		return promise.future;
+	}
+
+	public static function any<T>(futures:Array<Future<T>>):Future<T>
+	{
+		var promise:Promise<T> = new Promise<T>();
+		var errors:Array<Dynamic> = [];
+
+		if (futures.length == 0)
+		{
+			promise.error(errors);
+			return promise.future;
+		}
+
+		for (future in futures)
+		{
+			future.onComplete(promise.complete);
+			future.onError(function(error)
+			{
+				errors.push(error);
+				if (errors.length == futures.length)
+				{
+					promise.error(errors);
+				}
+			});
+		}
+
+		return promise.future;
+	}
+
+	public static function race<T>(futures:Array<Future<T>>):Future<T>
+	{
+		var promise:Promise<T> = new Promise<T>();
+
+		for (future in futures)
+		{
+			future.onComplete(promise.complete);
+			future.onError(promise.error);
+		}
+
+		return promise.future;
+	}
 }
 
 #if (lime_threads && !html5)
@@ -339,6 +441,25 @@ import lime.utils.Log;
 
 		var jobID:Int = threadPool.run(threadPool_doWork, work);
 		promises[jobID] = {complete: promise.complete, error: promise.error};
+	}
+
+	// CNE-compatible variant used by Promise.completeAsync: runs `work` with a
+	// state object and a WorkOutput so the caller controls completion.
+	@:allow(lime.app.Promise)
+	private static function runAsync<T>(work:WorkFunction<State->WorkOutput->Void>, promise:Promise<T>, state:State, mode:ThreadMode):Int
+	{
+		if (threadPool == null)
+		{
+			threadPool = new ThreadPool(minThreads, maxThreads, MULTI_THREADED);
+			threadPool.onComplete.add(threadPool_onComplete);
+			threadPool.onError.add(threadPool_onError);
+
+			promises = new Map();
+		}
+
+		var jobID:Int = threadPool.run(work, state);
+		promises[jobID] = {complete: promise.complete, error: promise.error};
+		return jobID;
 	}
 
 	// Event Handlers
@@ -392,4 +513,5 @@ import lime.utils.Log;
 		return threadPool != null ? threadPool.activeJobs : 0;
 	}
 }
+
 #end

@@ -80,6 +80,10 @@ class NativeWindow
 
 		if (Reflect.hasField(attributes, "allowHighDPI") && attributes.allowHighDPI) flags |= cast WindowFlags.WINDOW_FLAG_ALLOW_HIGHDPI;
 		if (Reflect.hasField(attributes, "alwaysOnTop") && attributes.alwaysOnTop) flags |= cast WindowFlags.WINDOW_FLAG_ALWAYS_ON_TOP;
+
+		if (Reflect.hasField(attributes, "framePacerMode"))
+			setFramePacerMode(attributes.framePacerMode);
+		if (Reflect.hasField(attributes, "transparent") && Reflect.field(attributes, "transparent")) flags |= cast WindowFlags.WINDOW_FLAG_TRANSPARENT;
 		if (Reflect.hasField(attributes, "borderless") && attributes.borderless) flags |= cast WindowFlags.WINDOW_FLAG_BORDERLESS;
 		if (Reflect.hasField(attributes, "fullscreen") && attributes.fullscreen) flags |= cast WindowFlags.WINDOW_FLAG_FULLSCREEN;
 		if (Reflect.hasField(attributes, "hidden") && attributes.hidden) flags |= cast WindowFlags.WINDOW_FLAG_HIDDEN;
@@ -98,7 +102,6 @@ class NativeWindow
 
 		if (contextAttributes.colorDepth == 32) flags |= cast WindowFlags.WINDOW_FLAG_COLOR_DEPTH_32_BIT;
 		if (contextAttributes.depth) flags |= cast WindowFlags.WINDOW_FLAG_DEPTH_BUFFER;
-		if (contextAttributes.hardware) flags |= cast WindowFlags.WINDOW_FLAG_HARDWARE;
 		if (contextAttributes.stencil) flags |= cast WindowFlags.WINDOW_FLAG_STENCIL_BUFFER;
         var file:String = lime.system.System.applicationStorageDirectory + "vsync.txt";
         var vsyncOption:Bool = sys.FileSystem.exists(file) ? sys.io.File.getContent(file).toLowerCase() == "true" : false;
@@ -719,6 +722,55 @@ class NativeWindow
 		NativeCFFI.lime_window_warp_mouse(handle, x, y);
 		#end
 	}
+
+	public function setVSyncMode(mode:lime.ui.WindowVSyncMode):Bool
+	{
+		if (handle != null)
+		{
+			#if (!macro && lime_cffi)
+			return NativeCFFI.lime_window_set_vsync_mode(handle, mode);
+			#end
+		}
+
+		return false;
+	}
+
+	public function setFramePacerMode(mode:lime.ui.WindowFramePacerMode):Bool
+	{
+		if (handle != null)
+		{
+			#if (!macro && lime_cffi)
+			return NativeCFFI.lime_window_set_frame_pacer_mode(handle, mode);
+			#end
+		}
+
+		return false;
+	}
+
+	public function getNativeHandle():Dynamic
+	{
+		if (handle != null)
+		{
+			#if (!macro && lime_cffi)
+			return NativeCFFI.lime_window_get_handle(handle);
+			#end
+		}
+
+		return null;
+	}
+
+	public function setAlwaysOnTop(value:Bool):Bool
+	{
+		if (handle != null)
+		{
+			#if (!macro && lime_cffi)
+			NativeCFFI.lime_window_set_always_on_top(handle, value);
+			#end
+		}
+
+		return value;
+	}
+
 }
 
 #if (haxe_ver >= 4.0) private enum #else @:enum private #end abstract MouseCursorType(Int) from Int to Int
@@ -741,9 +793,9 @@ class NativeWindow
 #if (haxe_ver >= 4.0) private enum #else @:enum private #end abstract WindowFlags(Int)
 {
 	var WINDOW_FLAG_FULLSCREEN = 0x00000001;
-	var WINDOW_FLAG_BORDERLESS = 0x00000002;
-	var WINDOW_FLAG_RESIZABLE = 0x00000004;
-	var WINDOW_FLAG_HARDWARE = 0x00000008;
+	var WINDOW_FLAG_TRANSPARENT = 0x00000002;
+	var WINDOW_FLAG_BORDERLESS = 0x00000004;
+	var WINDOW_FLAG_RESIZABLE = 0x00000008;
 	var WINDOW_FLAG_VSYNC = 0x00000010;
 	var WINDOW_FLAG_HW_AA = 0x00000020;
 	var WINDOW_FLAG_HW_AA_HIRES = 0x00000060;

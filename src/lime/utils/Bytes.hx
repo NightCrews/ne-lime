@@ -89,6 +89,13 @@ abstract Bytes(HaxeBytes) from HaxeBytes to HaxeBytes
 		return new Bytes(bytes.length, bytes.getData());
 	}
 
+	public static function toFile(path:String, bytes:Bytes):Void
+	{
+		#if (sys && lime_cffi && !macro)
+		NativeCFFI.lime_bytes_write_file(path, bytes);
+		#end
+	}
+
 	public static function fromFile(path:String):Bytes
 	{
 		#if (sys && lime_cffi && !macro)

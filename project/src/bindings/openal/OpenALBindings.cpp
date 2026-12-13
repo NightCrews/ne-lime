@@ -3671,6 +3671,31 @@ namespace lime {
 
 
 
+
+	value lime_alc_get_doublev_soft (value device, int param, int count) {
+
+		#ifdef LIME_OPENALSOFT
+		ALCdevice* alcDevice = val_is_null (device) ? 0 : (ALCdevice*)(uintptr_t)val_data (device);
+
+		ALCint64SOFT* values = new ALCint64SOFT[count];
+		alcGetInteger64vSOFT (alcDevice, param, count, values);
+
+		value result = alloc_array (count);
+
+		for (int i = 0; i < count; i++) {
+
+			val_array_set_i (result, i, alloc_float (values[i]));
+
+		}
+
+		delete[] values;
+		return result;
+		#else
+		return alloc_array (0);
+		#endif
+
+	}
+
 	DEFINE_PRIME3v (lime_al_auxf);
 	DEFINE_PRIME3v (lime_al_auxfv);
 	DEFINE_PRIME3v (lime_al_auxi);
@@ -3781,6 +3806,7 @@ namespace lime {
 	DEFINE_PRIME3 (lime_alc_get_integerv);
 	DEFINE_PRIME2 (lime_alc_get_string);
 	DEFINE_PRIME2 (lime_alc_get_string_list);
+	DEFINE_PRIME3 (lime_alc_get_doublev_soft);
 	DEFINE_PRIME1 (lime_alc_make_context_current);
 	DEFINE_PRIME1 (lime_alc_open_device);
 	DEFINE_PRIME1v (lime_alc_pause_device);

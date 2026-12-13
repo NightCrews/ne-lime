@@ -34,6 +34,10 @@ namespace lime {
 			static std::wstring* GetDeviceModel ();
 			static std::wstring* GetDeviceVendor ();
 			static std::wstring* GetDirectory (SystemDirectory type, const char* company, const char* title);
+			static int GetFirstAccelerometerSensorId ();
+			static int GetFirstGyroscopeSensorId ();
+			static const char* GetHint (const char* key);
+			static void SetHint (const char* key, const char* value);
 			static void* GetDisplay (bool useCFFIValue, int id);
 			#ifdef IPHONE
 			static std::wstring* GetIOSDirectory (SystemDirectory type);

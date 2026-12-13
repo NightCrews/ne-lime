@@ -2,7 +2,7 @@
 #define LIME_SDL_APPLICATION_H
 
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include <app/Application.h>
 #include <app/ApplicationEvent.h>
 #include <graphics/RenderEvent.h>
@@ -17,10 +17,19 @@
 #include <ui/TextEvent.h>
 #include <ui/TouchEvent.h>
 #include <ui/WindowEvent.h>
+#include "FramePacer.h"
 #include "SDLWindow.h"
 
 
 namespace lime {
+
+
+	struct FrameTime {
+		Uint64 current;
+		Uint64 previous;
+		Uint64 frame;
+		Uint64 target;
+	};
 
 
 	class SDLApplication : public Application {
@@ -38,7 +47,15 @@ namespace lime {
 
 			void RegisterWindow (SDLWindow *window);
 
+			// swap gate for the window backend; null before the app exists
+			static FramePacer* GetFramePacer () {
+
+				return currentApplication ? &currentApplication->framePacer : nullptr;
+
+			}
+
 		private:
+			void InitializeSensors();
 
 			void HandleEvent (SDL_Event* event);
 			void ProcessClipboardEvent (SDL_Event* event);
@@ -51,25 +68,23 @@ namespace lime {
 			void ProcessTextEvent (SDL_Event* event);
 			void ProcessTouchEvent (SDL_Event* event);
 			void ProcessWindowEvent (SDL_Event* event);
-			int WaitEvent (SDL_Event* event);
 
+			static bool HandleAppLifecycleEvent (void* userdata, SDL_Event* event);
 			static void UpdateFrame ();
 			static void UpdateFrame (void*);
 
 			static SDLApplication* currentApplication;
-
+			FrameTime frameTime;
+			FramePacer framePacer;
 			bool active;
+
 			ApplicationEvent applicationEvent;
 			ClipboardEvent clipboardEvent;
-			Uint32 currentUpdate;
-			double framePeriod;
 			DropEvent dropEvent;
 			GamepadEvent gamepadEvent;
 			JoystickEvent joystickEvent;
 			KeyEvent keyEvent;
-			Uint32 lastUpdate;
 			MouseEvent mouseEvent;
-			Uint32 nextUpdate;
 			OrientationEvent orientationEvent;
 			RenderEvent renderEvent;
 			SensorEvent sensorEvent;

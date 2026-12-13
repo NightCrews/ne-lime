@@ -2,7 +2,7 @@
 #define LIME_SDL_WINDOW_H
 
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include <graphics/ImageBuffer.h>
 #include <ui/Cursor.h>
 #include <ui/Window.h>
@@ -18,15 +18,18 @@ namespace lime {
 			SDLWindow (Application* application, int width, int height, int flags, const char* title);
 			~SDLWindow ();
 
-			virtual void Alert (const char* message, const char* title);
+			virtual int Alert (int type, const char* message, const char* title, const char** buttons, int count);
+			virtual bool SetVSyncMode (int mode);
+			virtual bool SetFramePacerMode (int mode);
 			virtual void Close ();
 			virtual void ContextFlip ();
 			virtual void* ContextLock (bool useCFFIValue);
 			virtual void ContextMakeCurrent ();
 			virtual void ContextUnlock ();
 			virtual void Focus ();
+			virtual void* GetHandle ();
 			virtual void* GetContext ();
-			virtual const char* GetContextType ();
+		virtual const char* GetContextType ();
 			// virtual Cursor GetCursor ();
 			virtual int GetDisplay ();
 			virtual void GetDisplayMode (DisplayMode* displayMode);
@@ -58,17 +61,17 @@ namespace lime {
 			virtual void SetTextInputRect (Rectangle *rect);
 			virtual const char* SetTitle (const char* title);
 			virtual bool SetVisible (bool visible);
+			virtual bool SetAlwaysOnTop (bool alwaysOnTop);
 			virtual void WarpMouse (int x, int y);
-			SDL_Renderer* sdlRenderer;
-			SDL_Texture* sdlTexture;
 			SDL_Window* sdlWindow;
-
+			static Cursor currentCursor;
 		private:
 
 			SDL_GLContext context;
-			int contextHeight;
-			int contextWidth;
 
+			#ifdef LIME_IMGUI
+			bool isPrimaryImGuiWindow;
+			#endif
 	};
 
 

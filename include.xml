@@ -22,7 +22,10 @@
 	<define name="lime-openal" unless="lime-console || flash || html5" />
 	<define name="lime-opengl" if="desktop" unless="html5" />
 	<define name="lime-opengles" if="emscripten || mobile" />
+	<define name="lime-opus" if="native" />
 	<define name="lime-vorbis" if="native" />
+	<define name="lime-drlibs" if="native" />
+	<define name="lime-imgui" if="desktop" />
 	<define name="lime-webgl" if="html5" />
 
 	<define name="no-typedarray-inline" if="cs" />

@@ -580,6 +580,9 @@ class GL
 	public static inline var DEPTH32F_STENCIL8 = 0x8CAD;
 	public static inline var INVALID_INDEX = 0xFFFFFFFF;
 	public static inline var TIMEOUT_IGNORED = -1;
+	public static inline var MAJOR_VERSION = 0x821B;
+	public static inline var MINOR_VERSION = 0x821C;
+	public static inline var NUM_EXTENSIONS = 0x821D;
 	public static inline var MAX_CLIENT_WAIT_TIMEOUT_WEBGL = 0x9247;
 	#if lime_opengl
 	public static var context(default, null):OpenGLRenderContext;
@@ -695,6 +698,11 @@ class GL
 	}
 
 	#if (lime_opengl || lime_opengles)
+	public static inline function blendBarrier():Void
+	{
+		context.blendBarrier();
+	}
+
 	public static inline function bufferData(target:Int, size:Int, srcData:DataPointer, usage:Int):Void
 	{
 		context.bufferData(target, size, srcData, usage);

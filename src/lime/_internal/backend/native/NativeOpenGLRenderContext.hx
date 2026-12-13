@@ -612,6 +612,9 @@ class NativeOpenGLRenderContext
 	public var DEPTH32F_STENCIL8 = 0x8CAD;
 	public var INVALID_INDEX = 0xFFFFFFFF;
 	public var TIMEOUT_IGNORED = -1;
+	public var MAJOR_VERSION = 0x821B;
+	public var MINOR_VERSION = 0x821C;
+	public var NUM_EXTENSIONS = 0x821D;
 	public var MAX_CLIENT_WAIT_TIMEOUT_WEBGL = 0x9247;
 	public var type(default, null):RenderContextType;
 	public var version(default, null):Float;
@@ -889,6 +892,13 @@ class NativeOpenGLRenderContext
 	{
 		#if (lime_cffi && (lime_opengl || lime_opengles) && !macro)
 		NativeCFFI.lime_gl_clear_color(red, green, blue, alpha);
+		#end
+	}
+
+	public function clearDepth(depth:Float):Void
+	{
+		#if (lime_cffi && (lime_opengl || lime_opengles) && !macro)
+		NativeCFFI.lime_gl_clear_depth(depth);
 		#end
 	}
 

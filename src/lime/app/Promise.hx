@@ -1,5 +1,9 @@
 package lime.app;
 
+import lime.app.Future;
+import lime.system.ThreadPool;
+import lime.system.WorkOutput;
+
 /**
 	`Promise` is an implementation of Futures and Promises, with the exception that
 	in addition to "success" and "failure" states (represented as "complete" and "error"),
@@ -56,6 +60,8 @@ class Promise<T>
 		will update the status and notify listeners to this `Future`
 	**/
 	public var future(default, null):Future<T>;
+
+	private var jobID:Int = -1;
 
 	/**
 		Whether the `Promise` (and related `Future`) has finished with a completion state.
@@ -176,6 +182,14 @@ class Promise<T>
 		}
 
 		return this;
+	}
+
+	/**
+		Runs `doWork` on a background thread (CNE compatibility).
+	**/
+	public function completeAsync(doWork:WorkFunction<State->WorkOutput->Void>, ?state:State, ?mode:ThreadMode = MULTI_THREADED):Void
+	{
+		jobID = FutureWork.runAsync(doWork, this, state, mode);
 	}
 
 	// Get & Set Methods

@@ -6,6 +6,12 @@
 
 namespace lime {
 
+	#ifdef HXCPP_BIG_ENDIAN
+	#define BUFFER_READ_TYPE 1
+	#else
+	#define BUFFER_READ_TYPE 0
+	#endif
+
 
 	static int id_bitrateUpper;
 	static int id_bitrateNominal;
@@ -733,6 +739,55 @@ namespace lime {
 	}
 
 
+
+	int lime_vorbis_file_decode (value vorbisFile, value buffer, int position, int length, int word) {
+
+		if (val_is_null (buffer)) {
+
+			return 0;
+
+		}
+
+		OggVorbis_File* file = (OggVorbis_File*)(uintptr_t)val_data (vorbisFile);
+
+		Bytes bytes;
+		bytes.Set (buffer);
+
+		char* data = (char*)(bytes.b + position);
+		int size = 0;
+		int result;
+
+		while (size < length) {
+
+			long result = ov_read (file, data, length - size, BUFFER_READ_TYPE, word, 1, NULL);
+
+			if (result != OV_HOLE) {
+
+				if (result <= OV_EREAD) {
+
+					return 0;
+
+				}
+				else if (result == 0) {
+
+					break;
+
+				}
+				else {
+
+					size += result;
+					data += result;
+
+				}
+
+			}
+
+		}
+
+		return size;
+
+	}
+
 	DEFINE_PRIME2 (lime_vorbis_file_bitrate);
 	DEFINE_PRIME1 (lime_vorbis_file_bitrate_instant);
 	DEFINE_PRIME1v (lime_vorbis_file_clear);
@@ -762,6 +817,7 @@ namespace lime {
 	DEFINE_PRIME2 (lime_vorbis_file_time_seek_page_lap);
 	DEFINE_PRIME1 (lime_vorbis_file_time_tell);
 	DEFINE_PRIME2 (lime_vorbis_file_time_total);
+DEFINE_PRIME5 (lime_vorbis_file_decode);
 
 
 	#define _TBYTES _OBJ (_I32 _BYTES)

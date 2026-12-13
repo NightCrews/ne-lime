@@ -73,6 +73,16 @@ class Font
 	public var underlineThickness:Int;
 
 	/**
+		The strikethrough position of the font.
+	**/
+	public var strikethroughPosition:Int;
+
+	/**
+		The strikethrough thickness of the font.
+	**/
+	public var strikethroughThickness:Int;
+
+	/**
      	* The units per EM of the font.
      	*/
 	public var unitsPerEM:Int;
@@ -557,6 +567,8 @@ class Font
 			src = other.src;
 			underlinePosition = other.underlinePosition;
 			underlineThickness = other.underlineThickness;
+			strikethroughPosition = other.strikethroughPosition;
+			strikethroughThickness = other.strikethroughThickness;
 			unitsPerEM = other.unitsPerEM;
 
 			__fontID = other.__fontID;
@@ -612,6 +624,8 @@ class Font
 			numGlyphs = NativeCFFI.lime_font_get_num_glyphs(src);
 			underlinePosition = NativeCFFI.lime_font_get_underline_position(src);
 			underlineThickness = NativeCFFI.lime_font_get_underline_thickness(src);
+			strikethroughPosition = NativeCFFI.lime_font_get_strikethrough_position(src);
+			strikethroughThickness = NativeCFFI.lime_font_get_strikethrough_thickness(src);
 			unitsPerEM = NativeCFFI.lime_font_get_units_per_em(src);
 		}
 		#end

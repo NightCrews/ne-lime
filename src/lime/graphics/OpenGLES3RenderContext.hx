@@ -3509,6 +3509,11 @@ public inline function blendEquation(mode:Int):Void
 	this.blendEquation(mode);
 }
 
+public inline function blendBarrier():Void
+{
+	this.blendBarrier();
+}
+
 public inline function blendEquationSeparate(modeRGB:Int, modeAlpha:Int):Void
 {
 	this.blendEquationSeparate(modeRGB, modeAlpha);

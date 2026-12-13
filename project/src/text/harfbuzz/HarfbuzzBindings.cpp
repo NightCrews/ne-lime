@@ -2055,6 +2055,21 @@ namespace lime {
 	//hb_shape_full
 
 
+
+	void lime_hb_buffer_add_hxstring(value buffer, HxString text, int itemOffset, int itemLength) {
+
+		if (hxs_encoding (text) == hx::StringUtf16) {
+
+			hb_buffer_add_utf16 ((hb_buffer_t*)val_data(buffer), (const uint16_t*)text.c_str (), text.length, itemOffset, itemLength);
+
+		} else {
+
+			hb_buffer_add_utf8 ((hb_buffer_t*)val_data(buffer), text.c_str (), text.length, itemOffset, itemLength);
+
+		}
+
+	}
+
 	DEFINE_PRIME3 (lime_hb_blob_create);
 	DEFINE_PRIME3 (lime_hb_blob_create_sub_blob);
 	DEFINE_PRIME1 (lime_hb_blob_get_data);
@@ -2066,6 +2081,7 @@ namespace lime {
 	DEFINE_PRIME3v (lime_hb_buffer_add);
 	DEFINE_PRIME5v (lime_hb_buffer_add_codepoints);
 	DEFINE_PRIME4v (lime_hb_buffer_add_utf8);
+	DEFINE_PRIME4v (lime_hb_buffer_add_hxstring);
 	DEFINE_PRIME5v (lime_hb_buffer_add_utf16);
 	DEFINE_PRIME5v (lime_hb_buffer_add_utf32);
 	DEFINE_PRIME1 (lime_hb_buffer_allocation_successful);
