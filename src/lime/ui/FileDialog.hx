@@ -87,6 +87,150 @@ class FileDialog
 	public function new() {}
 
 	/**
+		Backward compatible static API, kept for code written against older Lime versions.
+		It is implemented on top of the instance API below.
+	**/
+	@:deprecated("Use the instance API instead")
+	public static function openDirectory(window:Window = null, title:String = null, callback:Array<String>->Void = null, ?defaultPath:String = null,
+			allowMultiple:Bool = false):Void
+	{
+		var fileDialog = new FileDialog();
+
+		fileDialog.onCancel.add(function()
+		{
+			if (callback != null) callback([]);
+		});
+
+		fileDialog.onSelect.add(function(path:String)
+		{
+			if (callback != null) callback([path]);
+		});
+
+		fileDialog.browse(FileDialogType.OPEN_DIRECTORY, null, defaultPath, title);
+	}
+
+	/**
+		Backward compatible static API, kept for code written against older Lime versions.
+		It is implemented on top of the instance API below.
+	**/
+	@:deprecated("Use the instance API instead")
+	public static function openFile(window:Window = null, title:String = null, callback:Array<String>->FileDialogFilter->Void = null,
+			filters:Array<FileDialogFilter> = null, ?defaultPath:String = null, ?allowMultiple:Bool = false):Void
+	{
+		var fileDialog = new FileDialog();
+
+		fileDialog.onCancel.add(function()
+		{
+			if (callback != null) callback([], null);
+		});
+
+		fileDialog.onSelect.add(function(path:String)
+		{
+			if (callback != null) callback([path], __findFilter(path, filters));
+		});
+
+		fileDialog.onSelectMultiple.add(function(paths:Array<String>)
+		{
+			if (callback != null) callback(paths, paths != null && paths.length > 0 ? __findFilter(paths[0], filters) : null);
+		});
+
+		fileDialog.browse(allowMultiple ? FileDialogType.OPEN_MULTIPLE : FileDialogType.OPEN, __getFilter(filters), defaultPath, title);
+	}
+
+	/**
+		Backward compatible static API, kept for code written against older Lime versions.
+		It is implemented on top of the instance API below.
+	**/
+	@:deprecated("Use the instance API instead")
+	public static function saveFile(window:Window = null, title:String = null, callback:String->FileDialogFilter->Void = null,
+			filters:Array<FileDialogFilter> = null, ?defaultPath:String = null):Void
+	{
+		var fileDialog = new FileDialog();
+
+		fileDialog.onCancel.add(function()
+		{
+			if (callback != null) callback(null, null);
+		});
+
+		fileDialog.onSelect.add(function(path:String)
+		{
+			var filter = __findFilter(path, filters);
+			if (callback != null) callback(__applySaveFilterExtension(path, filter), filter);
+		});
+
+		fileDialog.browse(FileDialogType.SAVE, __getFilter(filters), defaultPath, title);
+	}
+
+	@:noCompletion
+	private static function __getFilter(filters:Array<FileDialogFilter>):String
+	{
+		if (filters == null) return null;
+
+		var patterns:Array<String> = [];
+
+		for (filter in filters)
+		{
+			if (filter == null || filter.pattern == null) continue;
+
+			for (pattern in filter.pattern.split(";"))
+			{
+				pattern = StringTools.trim(pattern);
+				if (pattern.length > 0 && pattern != "*" && !patterns.contains(pattern)) patterns.push(pattern);
+			}
+		}
+
+		return patterns.length > 0 ? patterns.join(",") : null;
+	}
+
+	@:noCompletion
+	private static function __findFilter(path:String, filters:Array<FileDialogFilter>):FileDialogFilter
+	{
+		if (path == null || filters == null) return null;
+
+		var extension = Path.extension(path).toLowerCase();
+
+		for (filter in filters)
+		{
+			if (filter == null || filter.pattern == null) continue;
+
+			for (pattern in filter.pattern.split(";"))
+			{
+				pattern = StringTools.trim(pattern).toLowerCase();
+				if (pattern == "*" || (extension.length > 0 && pattern == extension)) return filter;
+			}
+		}
+
+		return null;
+	}
+
+	@:noCompletion
+	private static function __applySaveFilterExtension(path:String, filter:FileDialogFilter):String
+	{
+		if (path == null
+			|| !Path.isAbsolute(path)
+			|| filter == null
+			|| filter.pattern == null
+			|| filter.pattern.length == 0
+			|| filter.pattern == "*")
+		{
+			return path;
+		}
+
+		var extension = Path.extension(path);
+		var patterns = filter.pattern.split(";");
+
+		var extensionLower = extension.toLowerCase();
+		var patternsLower = patterns.map(pattern -> pattern.toLowerCase());
+
+		if (patterns.length == 1 || extension.length == 0 || !patternsLower.contains(extensionLower))
+		{
+			path = Path.withExtension(path, patterns[0]);
+		}
+
+		return path;
+	}
+
+	/**
 		Opens a file selection dialog. If successful, either `onSelect` or `onSelectMultiple` will trigger
 		with the result(s).
 

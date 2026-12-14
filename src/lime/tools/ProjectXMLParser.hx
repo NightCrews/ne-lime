@@ -256,17 +256,6 @@ class ProjectXMLParser extends HXProject
 				case "path":
 					app.path = Path.combine(extensionPath, substitute(element.att.path));
 
-				case "min-swf-version":
-					var version = Std.parseFloat(substitute(element.att.resolve("min-swf-version")));
-
-					if (version > app.swfVersion)
-					{
-						app.swfVersion = version;
-					}
-
-				case "swf-version":
-					app.swfVersion = Std.parseFloat(substitute(element.att.resolve("swf-version")));
-
 				case "preloader":
 					app.preloader = substitute(element.att.preloader);
 
@@ -297,10 +286,11 @@ class ProjectXMLParser extends HXProject
 	{
 		var path = "";
 		var embed:Null<Bool> = null;
-		var library = null;
+		var library:String = null;
 		var targetPath = "";
-		var glyphs = null;
-		var type = null;
+		var glyphs:String = null;
+		var deliveryPackName:String = '';
+		var type:AssetType = null;
 
 		if (element.has.path)
 		{
@@ -329,6 +319,11 @@ class ProjectXMLParser extends HXProject
 		if (element.has.glyphs)
 		{
 			glyphs = substitute(element.att.glyphs);
+		}
+
+		if (element.has.deliveryPackName)
+		{
+			deliveryPackName = substitute(element.att.deliveryPackName);
 		}
 
 		if (isTemplate)
@@ -388,11 +383,12 @@ class ProjectXMLParser extends HXProject
 					asset.glyphs = glyphs;
 				}
 
+				asset.deliveryPackName = deliveryPackName;
 				assets.push(asset);
 			}
 			else if (Path.extension(path) == "bundle")
 			{
-				parseAssetsElementLibrary(path, targetPath, "*", "", type, embed, library, glyphs, true);
+				parseAssetsElementLibrary(path, targetPath, "*", "", type, embed, library, glyphs, true, deliveryPackName);
 			}
 			else
 			{
@@ -447,7 +443,7 @@ class ProjectXMLParser extends HXProject
 					}*/
 				}
 
-				parseAssetsElementDirectory(path, targetPath, include, exclude, type, embed, library, glyphs, true);
+				parseAssetsElementDirectory(path, targetPath, include, exclude, type, embed, library, glyphs, true, deliveryPackName);
 			}
 		}
 		else
@@ -474,6 +470,7 @@ class ProjectXMLParser extends HXProject
 					var childLibrary = library;
 					var childType = type;
 					var childGlyphs = glyphs;
+					var childDeliveryPackName = deliveryPackName;
 
 					if (childElement.has.rename)
 					{
@@ -493,6 +490,11 @@ class ProjectXMLParser extends HXProject
 					if (childElement.has.glyphs)
 					{
 						childGlyphs = substitute(childElement.att.glyphs);
+					}
+
+					if (childElement.has.deliveryPackName)
+					{
+						childDeliveryPackName = substitute(childElement.att.deliveryPackName);
 					}
 
 					switch (childElement.name)
@@ -527,6 +529,8 @@ class ProjectXMLParser extends HXProject
 						asset.glyphs = childGlyphs;
 					}
 
+					asset.deliveryPackName = childDeliveryPackName;
+
 					assets.push(asset);
 				}
 			}
@@ -534,7 +538,7 @@ class ProjectXMLParser extends HXProject
 	}
 
 	private function parseAssetsElementDirectory(path:String, targetPath:String, include:String, exclude:String, type:AssetType, embed:Null<Bool>,
-			library:String, glyphs:String, recursive:Bool):Void
+			library:String, glyphs:String, recursive:Bool, deliveryPackName:String):Void
 	{
 		var files = FileSystem.readDirectory(path);
 
@@ -549,13 +553,13 @@ class ProjectXMLParser extends HXProject
 			{
 				if (Path.extension(file) == "bundle")
 				{
-					parseAssetsElementLibrary(path + "/" + file, targetPath + file, include, exclude, type, embed, library, glyphs, true);
+					parseAssetsElementLibrary(path + "/" + file, targetPath + file, include, exclude, type, embed, library, glyphs, true, deliveryPackName);
 				}
 				else if (recursive)
 				{
 					if (filter(file, ["*"], exclude.split("|")))
 					{
-						parseAssetsElementDirectory(path + "/" + file, targetPath + file, include, exclude, type, embed, library, glyphs, true);
+						parseAssetsElementDirectory(path + "/" + file, targetPath + file, include, exclude, type, embed, library, glyphs, true, deliveryPackName);
 					}
 				}
 			}
@@ -571,6 +575,7 @@ class ProjectXMLParser extends HXProject
 						asset.glyphs = glyphs;
 					}
 
+					asset.deliveryPackName = deliveryPackName;
 					assets.push(asset);
 				}
 			}
@@ -578,7 +583,7 @@ class ProjectXMLParser extends HXProject
 	}
 
 	private function parseAssetsElementLibrary(path:String, targetPath:String, include:String, exclude:String, type:AssetType, embed:Null<Bool>,
-			library:String, glyphs:String, recursive:Bool):Void
+			library:String, glyphs:String, recursive:Bool, deliveryPackName:String):Void
 	{
 		var includePath = findIncludeFile(path);
 
@@ -607,6 +612,7 @@ class ProjectXMLParser extends HXProject
 					asset.library = library;
 					asset.data = manifest.serialize();
 					asset.embed = embed;
+					asset.deliveryPackName = deliveryPackName;
 					assets.push(asset);
 
 					for (manifestAsset in manifest.assets)
@@ -617,6 +623,7 @@ class ProjectXMLParser extends HXProject
 							asset.id = manifestAsset.id;
 							asset.library = library;
 							asset.embed = embed;
+							asset.deliveryPackName = deliveryPackName;
 							assets.push(asset);
 						}
 					}
@@ -630,7 +637,7 @@ class ProjectXMLParser extends HXProject
 
 		if (!processedLibrary)
 		{
-			parseAssetsElementDirectory(path, targetPath, include, exclude, type, embed, library, glyphs, true);
+			parseAssetsElementDirectory(path, targetPath, include, exclude, type, embed, library, glyphs, true, deliveryPackName);
 		}
 	}
 
@@ -683,7 +690,7 @@ class ProjectXMLParser extends HXProject
 		{
 			switch (attribute)
 			{
-				case "title", "description", "package", "version", "company", "company-id", "build-number", "company-url":
+				case "title", "description", "package", "version", "company", "company-id", "build-number", "company-url", "copyright-years":
 					var value = substitute(element.att.resolve(attribute));
 
 					defines.set("APP_" + StringTools.replace(attribute, "-", "_").toUpperCase(), value);
@@ -813,11 +820,6 @@ class ProjectXMLParser extends HXProject
 		{
 			app.path = Path.combine(extensionPath, substitute(element.att.path));
 		}
-
-		if (element.has.resolve("swf-version"))
-		{
-			app.swfVersion = Std.parseFloat(substitute(element.att.resolve("swf-version")));
-		}
 	}
 
 	private function parseXML(xml:Access, section:String, extensionPath:String = ""):Void
@@ -840,7 +842,6 @@ class ProjectXMLParser extends HXProject
 					switch (name)
 					{
 						case "BUILD_DIR": app.path = value;
-						case "SWF_VERSION": app.swfVersion = Std.parseFloat(value);
 						case "PRERENDERED_ICON": config.set("ios.prerenderedIcon", value);
 						case "ANDROID_INSTALL_LOCATION": config.set("android.install-location", value);
 					}
@@ -948,7 +949,7 @@ class ProjectXMLParser extends HXProject
 				case "include":
 					var path = "";
 					var addSourcePath = true;
-					var haxelib = null;
+					var haxelib:Haxelib = null;
 
 					if (element.has.haxelib)
 					{
@@ -1045,7 +1046,7 @@ class ProjectXMLParser extends HXProject
 					var name = substitute(element.att.name);
 					var version = "";
 					var optional = false;
-					var path = null;
+					var path:String = null;
 
 					if (element.has.version)
 					{
@@ -1125,10 +1126,10 @@ class ProjectXMLParser extends HXProject
 
 				case "ndll":
 					var name = substitute(element.att.name);
-					var haxelib = null;
+					var haxelib:Haxelib = null;
 					var staticLink:Null<Bool> = null;
 					var registerStatics = true;
-					var subdirectory = null;
+					var subdirectory:String = null;
 
 					if (element.has.haxelib)
 					{
@@ -1166,21 +1167,45 @@ class ProjectXMLParser extends HXProject
 				case "architecture":
 					if (element.has.name)
 					{
-						var name = substitute(element.att.name);
+						var name = new Architecture(substitute(element.att.name));
 
-						if (Reflect.hasField(Architecture, name.toUpperCase()))
+						if (name != null)
 						{
-							ArrayTools.addUnique(architectures, Reflect.field(Architecture, name.toUpperCase()));
+							ArrayTools.addUnique(architectures, name);
+						}
+						else if (name.toLowerCase() == "x86_64")
+						{
+							ArrayTools.addUnique(architectures, Architecture.X64);
+						}
+						else if (name.toLowerCase() == "x86_32")
+						{
+							ArrayTools.addUnique(architectures, Architecture.X86);
+						}
+						else
+						{
+							Log.warn("Ignoring unknown architecture: " + name);
 						}
 					}
 
 					if (element.has.exclude)
 					{
-						var exclude = substitute(element.att.exclude);
+						var exclude = new Architecture(substitute(element.att.exclude));
 
-						if (Reflect.hasField(Architecture, exclude.toUpperCase()))
+						if (exclude != null)
 						{
-							ArrayTools.addUnique(excludeArchitectures, Reflect.field(Architecture, exclude.toUpperCase()));
+							ArrayTools.addUnique(excludeArchitectures, exclude);
+						}
+						else if (exclude.toLowerCase() == "x86_64")
+						{
+							ArrayTools.addUnique(excludeArchitectures, Architecture.X64);
+						}
+						else if (exclude.toLowerCase() == "x86_32")
+						{
+							ArrayTools.addUnique(excludeArchitectures, Architecture.X86);
+						}
+						else
+						{
+							Log.warn("Ignoring unknown architecture: " + exclude);
 						}
 					}
 
@@ -1339,61 +1364,68 @@ class ProjectXMLParser extends HXProject
 						path = Path.combine(extensionPath, substitute(element.att.name));
 					}
 
-					var icon = new Icon(path);
-
-					if (element.has.size)
+					if (target == Platform.ANDROID && element.has.adaptive)
 					{
-						var parsedValue = Std.parseInt(substitute(element.att.size));
-						if (parsedValue == null)
-						{
-							Log.warn("Ignoring unknown size=\"" + element.att.size + "\"");
-						}
-						else
-						{
-							icon.size = icon.width = icon.height = parsedValue;
-						}
+						adaptiveIcon = new AdaptiveIcon(path, element.has.round ? element.att.round == "true" : false);
 					}
-
-					if (element.has.width)
+					else
 					{
-						var parsedValue = Std.parseInt(substitute(element.att.width));
-						if (parsedValue == null)
-						{
-							Log.warn("Ignoring unknown width=\"" + element.att.width + "\"");
-						}
-						else
-						{
-							icon.width = parsedValue;
-						}
-					}
+						var icon = new Icon(path);
 
-					if (element.has.height)
-					{
-						var parsedValue = Std.parseInt(substitute(element.att.height));
-						if (parsedValue == null)
+						if (element.has.size)
 						{
-							Log.warn("Ignoring unknown height=\"" + element.att.height + "\"");
+							var parsedValue = Std.parseInt(substitute(element.att.size));
+							if (parsedValue == null)
+							{
+								Log.warn("Ignoring unknown size=\"" + element.att.size + "\"");
+							}
+							else
+							{
+								icon.size = icon.width = icon.height = parsedValue;
+							}
 						}
-						else
-						{
-							icon.height = parsedValue;
-						}
-					}
 
-					if (element.has.priority)
-					{
-						var parsedValue = Std.parseInt(substitute(element.att.priority));
-						if (parsedValue == null)
+						if (element.has.width)
 						{
-							Log.warn("Ignoring unknown priority=\"" + element.att.priority + "\"");
+							var parsedValue = Std.parseInt(substitute(element.att.width));
+							if (parsedValue == null)
+							{
+								Log.warn("Ignoring unknown width=\"" + element.att.width + "\"");
+							}
+							else
+							{
+								icon.width = parsedValue;
+							}
 						}
-						else
-						{
-							icon.priority = parsedValue;
-						}
-					}
 
-					icons.push(icon);
+						if (element.has.height)
+						{
+							var parsedValue = Std.parseInt(substitute(element.att.height));
+							if (parsedValue == null)
+							{
+								Log.warn("Ignoring unknown height=\"" + element.att.height + "\"");
+							}
+							else
+							{
+								icon.height = parsedValue;
+							}
+						}
+
+						if (element.has.priority)
+						{
+							var parsedValue = Std.parseInt(substitute(element.att.priority));
+							if (parsedValue == null)
+							{
+								Log.warn("Ignoring unknown priority=\"" + element.att.priority + "\"");
+							}
+							else
+							{
+								icon.priority = parsedValue;
+							}
+						}
+
+						icons.push(icon);
+					}
 
 				case "source", "classpath":
 					var path = "";
@@ -1457,9 +1489,9 @@ class ProjectXMLParser extends HXProject
 					}
 					else
 					{
-						var path = null;
+						var path:String = null;
 						var name = "";
-						var type = null;
+						var type:String = null;
 						var embed:Null<Bool> = null;
 						var preload = false;
 						var generate = false;
@@ -1677,7 +1709,9 @@ class ProjectXMLParser extends HXProject
 
 					while (i-- > 0)
 					{
-						if ((name != "" && dependencies[i].name == name) || (path != "" && dependencies[i].path == path))
+						if ((name != "" && path != "" && dependencies[i].name == name && dependencies[i].path == path)
+							|| (name != "" && path == "" && dependencies[i].name == name)
+							|| (name == "" && path != "" && dependencies[i].path == path))
 						{
 							dependencies.splice(i, 1);
 						}
@@ -1736,9 +1770,17 @@ class ProjectXMLParser extends HXProject
 									config.push("android.permission", value);
 								}
 
+							case "gradle-maven-repositories":
+								var repositories = config.getArrayString("android.gradle-maven-repositories");
+
+								if (repositories == null || repositories.indexOf(value) == -1)
+								{
+									config.push("android.gradle-maven-repositories", value);
+								}
+
 							case "gradle-version":
 								config.set("android.gradle-version", value);
-							
+
 							case "gradle-plugin":
 								config.set("android.gradle-plugin", value);
 
@@ -1989,7 +2031,7 @@ class ProjectXMLParser extends HXProject
 
 	public function process(projectFile:String, useExtensionPath:Bool):Void
 	{
-		var xml = null;
+		var xml:Access = null;
 		var extensionPath = "";
 
 		try

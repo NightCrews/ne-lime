@@ -66,8 +66,8 @@ class IOSHelper
 
 		System.runCommand(workingDirectory, "xcodebuild", archiveCommands);
 
-		var supportedExportMethods = ["adhoc", "development", "enterprise", "appstore"];
-		var exportMethods = [];
+		var supportedExportMethods = ["adhoc", "development", "enterprise", "appstore", "testflight-internal"];
+		var exportMethods:Array<String> = [];
 		for (m in supportedExportMethods)
 		{
 			if (project.targetFlags.exists(m))
@@ -133,10 +133,15 @@ class IOSHelper
 				commands.push("-arch");
 				commands.push("i386");
 			}
-			else
+			else if(project.targetFlags.exists("x64") || project.targetFlags.exists("64") || project.targetFlags.exists("x86_64"))
 			{
 				commands.push("-arch");
 				commands.push("x86_64");
+			}
+			else
+			{
+				commands.push("-arch");
+				commands.push("arm64");
 			}
 		}
 		else if (project.targetFlags.exists("armv7"))
@@ -515,7 +520,7 @@ class IOSHelper
 
 	private static function waitForDeviceState(command:String, args:Array<String>):Void
 	{
-		var output;
+		var output:String;
 
 		while (true)
 		{

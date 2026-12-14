@@ -410,7 +410,7 @@ import lime.utils.Log;
 	}
 }
 
-#if (lime_threads && !html5)
+#if lime_threads
 /**
 	The class that handles asynchronous `work` functions passed to `new Future()`.
 **/

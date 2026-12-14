@@ -255,6 +255,17 @@ class NativeAudioSource
 		if (source != null) return;
 
 		source = AL.createSource();
+
+		if (source == null)
+		{
+			// OpenAL only provides a limited number of source objects. Before
+			// giving up (which would make this source silent forever), reclaim
+			// one from an AudioSource that is not currently in use. It will be
+			// re-initialized the next time it gets loaded.
+			reclaimIdleSource();
+			source = AL.createSource();
+		}
+
 		if (source == null) return;
 
 		AL.sourcef(source, AL.MAX_GAIN, 10);
@@ -296,6 +307,19 @@ class NativeAudioSource
 
 		mutex = null;
 		seekMutex = null;
+	}
+
+	private function reclaimIdleSource():Void
+	{
+		for (audio in AudioSource.activeSources)
+		{
+			var backend = audio.__backend;
+			if (backend == null || backend == this) continue;
+			if (backend.source == null || backend.loaded || backend.playing || backend.prepared || backend.streamed) continue;
+
+			backend.dispose();
+			return;
+		}
 	}
 
 	public function load():Void

@@ -14,6 +14,7 @@ import lime.tools.CPPHelper;
 import lime.tools.DeploymentHelper;
 import lime.tools.HXProject;
 import lime.tools.Icon;
+import lime.tools.AdaptiveIcon;
 import lime.tools.IconHelper;
 import lime.tools.Orientation;
 import lime.tools.PlatformTarget;
@@ -49,30 +50,30 @@ class AndroidPlatform extends PlatformTarget
 				file: "MyApplication",
 				path: "bin",
 				preloader: "",
-				swfVersion: 17,
 				url: "",
 				init: null
 			};
 
 		defaults.window =
 			{
-				width: 800,
-				height: 600,
+				width: 0,
+				height: 0,
 				parameters: "{}",
 				background: 0xFFFFFF,
-				fps: 30,
+				fps: 60,
 				hardware: true,
 				display: 0,
 				resizable: true,
+				transparent: false,
 				borderless: false,
 				orientation: Orientation.AUTO,
 				vsync: false,
-				fullscreen: false,
+				fullscreen: true,
 				allowHighDPI: true,
 				alwaysOnTop: false,
 				antialiasing: 0,
 				allowShaders: true,
-				requireShaders: false,
+				requireShaders: true,
 				depthBuffer: true,
 				stencilBuffer: true,
 				colorDepth: 32,
@@ -84,17 +85,12 @@ class AndroidPlatform extends PlatformTarget
 
 		if (project.targetFlags.exists("simulator") || project.targetFlags.exists("emulator"))
 		{
-			defaults.architectures = [Architecture.X86];
+			defaults.architectures = [Architecture.X64, Architecture.ARM64];
 		}
 		else
 		{
-			defaults.architectures = [Architecture.ARMV7, Architecture.ARM64];
+			defaults.architectures = [Architecture.ARM64, Architecture.ARMV7];
 		}
-
-		defaults.window.width = 0;
-		defaults.window.height = 0;
-		defaults.window.fullscreen = true;
-		defaults.window.requireShaders = true;
 
 		for (i in 1...project.windows.length)
 		{
@@ -111,8 +107,6 @@ class AndroidPlatform extends PlatformTarget
 
 		if (command != "display" && command != "clean")
 		{
-			// project = project.clone ();
-
 			if (!project.environment.exists("ANDROID_SETUP"))
 			{
 				Log.error("You need to run \"lime setup android\" before you can use the Android target");
@@ -131,24 +125,21 @@ class AndroidPlatform extends PlatformTarget
 
 	public override function build():Void
 	{
-		var destination = targetDirectory + "/bin";
+		var destination = Path.combine(targetDirectory, project.config.getString("android.gradle-project-directory", "bin"));
 		var hxml = targetDirectory + "/haxe/" + buildType + ".hxml";
 		var sourceSet = destination + "/app/src/main";
 
-		var hasARMV5 = (ArrayTools.containsValue(project.architectures, Architecture.ARMV5)
-			|| ArrayTools.containsValue(project.architectures, Architecture.ARMV6));
-		var hasARMV7 = ArrayTools.containsValue(project.architectures, Architecture.ARMV7);
 		var hasARM64 = ArrayTools.containsValue(project.architectures, Architecture.ARM64);
-		var hasX86 = ArrayTools.containsValue(project.architectures, Architecture.X86);
+		var hasARMV7 = ArrayTools.containsValue(project.architectures, Architecture.ARMV7);
 		var hasX64 = ArrayTools.containsValue(project.architectures, Architecture.X64);
+		var hasX86 = ArrayTools.containsValue(project.architectures, Architecture.X86);
 
-		var architectures = [];
+		var architectures:Array<Architecture> = [];
 
-		if (hasARMV5) architectures.push(Architecture.ARMV5);
-		if (hasARMV7) architectures.push(Architecture.ARMV7);
 		if (hasARM64) architectures.push(Architecture.ARM64);
-		if (hasX86) architectures.push(Architecture.X86);
+		if (hasARMV7) architectures.push(Architecture.ARMV7);
 		if (hasX64) architectures.push(Architecture.X64);
+		if (hasX86) architectures.push(Architecture.X86);
 
 		if (architectures.length == 0)
 		{
@@ -161,20 +152,13 @@ class AndroidPlatform extends PlatformTarget
 
 		for (architecture in architectures)
 		{
-			var haxeParams = [hxml, "-D", "android", "-D", "PLATFORM=android-21"];
-			var cppParams = ["-Dandroid", "-DPLATFORM=android-21"];
-			var path = sourceSet + "/jniLibs/armeabi";
+			var minSDKVer = project.config.getInt("android.minimum-sdk-version", 28);
+			var haxeParams = [hxml, "-D", "android", "-D", 'HXCPP_ANDROID_PLATFORM=$minSDKVer', "-D", 'PLATFORM=android-$minSDKVer'];
+			var cppParams = ["-Dandroid", '-DHXCPP_ANDROID_PLATFORM=$minSDKVer', '-DPLATFORM=android-$minSDKVer'];
+			var path = sourceSet + "/jniLibs/";
 			var suffix = ".so";
 
-			if (architecture == Architecture.ARMV7)
-			{
-				haxeParams.push("-D");
-				haxeParams.push("HXCPP_ARMV7");
-				cppParams.push("-DHXCPP_ARMV7");
-				path = sourceSet + "/jniLibs/armeabi-v7a";
-				suffix = "-v7.so";
-			}
-			else if (architecture == Architecture.ARM64)
+			if (architecture == Architecture.ARM64)
 			{
 				haxeParams.push("-D");
 				haxeParams.push("HXCPP_ARM64");
@@ -182,13 +166,13 @@ class AndroidPlatform extends PlatformTarget
 				path = sourceSet + "/jniLibs/arm64-v8a";
 				suffix = "-64.so";
 			}
-			else if (architecture == Architecture.X86)
+			else if (architecture == Architecture.ARMV7)
 			{
 				haxeParams.push("-D");
-				haxeParams.push("HXCPP_X86");
-				cppParams.push("-DHXCPP_X86");
-				path = sourceSet + "/jniLibs/x86";
-				suffix = "-x86.so";
+				haxeParams.push("HXCPP_ARMV7");
+				cppParams.push("-DHXCPP_ARMV7");
+				path = sourceSet + "/jniLibs/armeabi-v7a";
+				suffix = "-v7.so";
 			}
 			else if (architecture == Architecture.X64)
 			{
@@ -198,6 +182,14 @@ class AndroidPlatform extends PlatformTarget
 				path = sourceSet + "/jniLibs/x86_64";
 				suffix = "-x86_64.so";
 			}
+			else if (architecture == Architecture.X86)
+			{
+				haxeParams.push("-D");
+				haxeParams.push("HXCPP_X86");
+				cppParams.push("-DHXCPP_X86");
+				path = sourceSet + "/jniLibs/x86";
+				suffix = "-x86.so";
+			}
 
 			for (ndll in project.ndlls)
 			{
@@ -206,18 +198,18 @@ class AndroidPlatform extends PlatformTarget
 
 			System.runCommand("", "haxe", haxeParams);
 
-			if (noOutput) return;
+			if (noOutput) continue;
 
 			CPPHelper.compile(project, targetDirectory + "/obj", cppParams);
 
 			System.copyIfNewer(targetDirectory + "/obj/libApplicationMain" + (project.debug ? "-debug" : "") + suffix, path + "/libApplicationMain.so");
 		}
 
-		if (!hasARMV5)
+		if (!hasARM64)
 		{
-			if (FileSystem.exists(sourceSet + "/jniLibs/armeabi"))
+			if (FileSystem.exists(sourceSet + "/jniLibs/arm64-v8a"))
 			{
-				System.removeDirectory(sourceSet + "/jniLibs/armeabi");
+				System.removeDirectory(sourceSet + "/jniLibs/arm64-v8a");
 			}
 		}
 
@@ -229,11 +221,11 @@ class AndroidPlatform extends PlatformTarget
 			}
 		}
 
-		if (!hasARM64)
+		if (!hasX64)
 		{
-			if (FileSystem.exists(sourceSet + "/jniLibs/arm64-v8a"))
+			if (FileSystem.exists(sourceSet + "/jniLibs/x86_64"))
 			{
-				System.removeDirectory(sourceSet + "/jniLibs/arm64-v8a");
+				System.removeDirectory(sourceSet + "/jniLibs/x86_64");
 			}
 		}
 
@@ -245,25 +237,9 @@ class AndroidPlatform extends PlatformTarget
 			}
 		}
 
-		if (!hasX64)
-		{
-			if (FileSystem.exists(sourceSet + "/jniLibs/x86_64"))
-			{
-				System.removeDirectory(sourceSet + "/jniLibs/x86_64");
-			}
-		}
-
 		if (noOutput) return;
 
 		AndroidHelper.build(project, destination);
-	}
-
-	public override function clean():Void
-	{
-		if (FileSystem.exists(targetDirectory))
-		{
-			System.removeDirectory(targetDirectory);
-		}
 	}
 
 	public override function deploy():Void
@@ -281,17 +257,31 @@ class AndroidPlatform extends PlatformTarget
 				build = "-release";
 			}
 
-			var outputDirectory = null;
+			var outputDirectory:String = null;
 			if (project.config.exists("android.gradle-build-directory"))
 			{
-				outputDirectory = Path.combine(project.config.getString("android.gradle-build-directory"), project.app.file + "/app/outputs/apk");
+				if (targetFlags.exists("bundle"))
+				{
+					outputDirectory = Path.combine(project.config.getString("android.gradle-build-directory"), project.app.file + "/app/outputs/bundle");
+				}
+				else
+				{
+					outputDirectory = Path.combine(project.config.getString("android.gradle-build-directory"), project.app.file + "/app/outputs/apk");
+				}
 			}
 			else
 			{
-				outputDirectory = Path.combine(FileSystem.fullPath(targetDirectory), "bin/app/build/outputs/apk");
+				if (targetFlags.exists("bundle"))
+				{
+					outputDirectory = Path.combine(FileSystem.fullPath(targetDirectory), Path.combine(project.config.getString("android.gradle-project-directory", "bin"), "app/build/outputs/bundle"));
+				}
+				else
+				{
+					outputDirectory = Path.combine(FileSystem.fullPath(targetDirectory), Path.combine(project.config.getString("android.gradle-project-directory", "bin"), "app/build/outputs/apk"));
+				}
 			}
 
-			Sys.println(Path.combine(outputDirectory, project.app.file + build + ".apk"));
+			Sys.println(Path.combine(outputDirectory, project.app.file + build + '${targetFlags.exists("bundle") ? ".aab" : ".apk"}'));
 		}
 		else
 		{
@@ -299,7 +289,7 @@ class AndroidPlatform extends PlatformTarget
 		}
 	}
 
-	private function getDisplayHXML():HXML
+	private override function getDisplayHXML():HXML
 	{
 		var path = targetDirectory + "/haxe/" + buildType + ".hxml";
 
@@ -335,7 +325,7 @@ class AndroidPlatform extends PlatformTarget
 		if (project.environment.exists("ANDROID_GRADLE_TASK"))
 		{
 			var task = project.environment.get("ANDROID_GRADLE_TASK");
-			if (task == "assembleDebug")
+			if (task == "assembleDebug" || task == "bundleDebug")
 			{
 				build = "debug";
 			}
@@ -345,62 +335,53 @@ class AndroidPlatform extends PlatformTarget
 			}
 		}
 
-		var outputDirectory = null;
+		var outputDirectory:String = null;
 
 		if (project.config.exists("android.gradle-build-directory"))
 		{
-			outputDirectory = Path.combine(project.config.getString("android.gradle-build-directory"), project.app.file + "/app/outputs/apk/" + build);
+			if (targetFlags.exists("bundle"))
+			{
+				outputDirectory = Path.combine(project.config.getString("android.gradle-build-directory"), project.app.file + "/app/outputs/bundle/" + build);
+			}
+			else
+			{
+				outputDirectory = Path.combine(project.config.getString("android.gradle-build-directory"), project.app.file + "/app/outputs/apk/" + build);
+			}
 		}
 		else
 		{
-			outputDirectory = Path.combine(FileSystem.fullPath(targetDirectory), "bin/app/build/outputs/apk/" + build);
+			if (targetFlags.exists("bundle"))
+			{
+				outputDirectory = Path.combine(FileSystem.fullPath(targetDirectory), Path.combine(project.config.getString("android.gradle-project-directory", "bin"), "app/build/outputs/bundle/" + build));
+			}
+			else
+			{
+				outputDirectory = Path.combine(FileSystem.fullPath(targetDirectory), Path.combine(project.config.getString("android.gradle-project-directory", "bin"), "app/build/outputs/apk/" + build));
+			}
 		}
 
-		var apkPath = Path.combine(outputDirectory, project.app.file + "-" + build + ".apk");
+		var packagePath = Path.combine(outputDirectory, project.app.file + "-" + build + '${targetFlags.exists("bundle") ? ".aab" : ".apk"}');
 
-		deviceID = AndroidHelper.install(project, apkPath, deviceID);
+		deviceID = AndroidHelper.install(project, packagePath, deviceID, targetFlags.exists("bundle"));
 	}
 
 	public override function rebuild():Void
 	{
-		var armv5 = (/*command == "rebuild" ||*/
-			ArrayTools.containsValue(project.architectures, Architecture.ARMV5)
-			|| ArrayTools.containsValue(project.architectures, Architecture.ARMV6));
-		var armv7 = (command == "rebuild" || ArrayTools.containsValue(project.architectures, Architecture.ARMV7));
-		var arm64 = (command == "rebuild" || ArrayTools.containsValue(project.architectures, Architecture.ARM64));
-		var x86 = (command == "rebuild" || ArrayTools.containsValue(project.architectures, Architecture.X86));
-		var x64 = (/*command == "rebuild" ||*/ ArrayTools.containsValue(project.architectures, Architecture.X64));
+		var arm64 = ArrayTools.containsValue(project.architectures, Architecture.ARM64);
+		var armv7 = ArrayTools.containsValue(project.architectures, Architecture.ARMV7);
+		var x64 = ArrayTools.containsValue(project.architectures, Architecture.X64);
+		var x86 = ArrayTools.containsValue(project.architectures, Architecture.X86);
 
-		var commands = [];
+		var minSDKVer = project.config.getInt("android.minimum-sdk-version", 28);
+		var platformNumberDefine = '-DHXCPP_ANDROID_PLATFORM=$minSDKVer';
+		var platformDefine = '-DPLATFORM=android-$minSDKVer';
 
-		var minSDKVer = 21;
-		var platformDefine = '-DHXCPP_ANDROID_PLATFORM=$minSDKVer';
+		var commands:Array<Array<String>> = [];
 
-		if (project.targetFlags.exists("ONLY_ARM64"))
-		{
-			arm64 = true;
-			armv7 = x86 = x64 = false;
-		}
-		else if (project.targetFlags.exists("ONLY_ARMV7"))
-		{
-			armv7 = true;
-			arm64 = x86 = x64 = false;
-		}
-		else if (project.targetFlags.exists("ONLY_X86_64"))
-		{
-			x64 = true;
-			arm64 = armv7 = x86 = false;
-		}
-		else if (project.targetFlags.exists("ONLY_X86"))
-		{
-			x86 = true;
-			arm64 = armv7 = x64 = false;
-		}
-
-		if (arm64) commands.push(["-Dandroid", "-DHXCPP_ARM64", platformDefine]);
-		if (armv7) commands.push(["-Dandroid", "-DHXCPP_ARMV7", platformDefine]);
-		if (x64) commands.push(["-Dandroid", "-DHXCPP_X86_64", platformDefine]);
-		if (x86) commands.push(["-Dandroid", "-DHXCPP_X86", platformDefine]);
+		if (arm64) commands.push(["-Dandroid", "-DHXCPP_ARM64", platformDefine, platformNumberDefine]);
+		if (armv7) commands.push(["-Dandroid", "-DHXCPP_ARMV7", platformDefine, platformNumberDefine]);
+		if (x64) commands.push(["-Dandroid", "-DHXCPP_X86_64", platformDefine, platformNumberDefine]);
+		if (x86) commands.push(["-Dandroid", "-DHXCPP_X86", platformDefine, platformNumberDefine]);
 
 		CPPHelper.rebuild(project, commands);
 	}
@@ -424,22 +405,17 @@ class AndroidPlatform extends PlatformTarget
 	{
 		AssetHelper.processLibraries(project, targetDirectory);
 
-		// project = project.clone ();
-
-		for (asset in project.assets)
+		if (project.targetFlags.exists("xml"))
 		{
-			if (asset.embed && asset.sourcePath == "")
-			{
-				var path = Path.combine(targetDirectory + "/obj/tmp", asset.targetPath);
-				System.mkdir(Path.directory(path));
-				AssetHelper.copyAsset(asset, path);
-				asset.sourcePath = path;
-			}
+			project.haxeflags.push("--xml " + targetDirectory + "/types.xml");
 		}
 
-		// initialize (project);
+		if (project.targetFlags.exists("json"))
+		{
+			project.haxeflags.push("--json " + targetDirectory + "/types.json");
+		}
 
-		var destination = targetDirectory + "/bin";
+		var destination = Path.combine(targetDirectory, project.config.getString("android.gradle-project-directory", "bin"));
 		var sourceSet = destination + "/app/src/main";
 		System.mkdir(sourceSet);
 		System.mkdir(sourceSet + "/res/drawable-ldpi/");
@@ -447,73 +423,72 @@ class AndroidPlatform extends PlatformTarget
 		System.mkdir(sourceSet + "/res/drawable-hdpi/");
 		System.mkdir(sourceSet + "/res/drawable-xhdpi/");
 
-		if (project.targetFlags.exists("xml"))
-		{
-			project.haxeflags.push("-xml " + targetDirectory + "/types.xml");
-		}
-
 		var context = project.templateContext;
-
-		for (asset in project.assets)
-		{
-			if (asset.embed != true && asset.type != AssetType.TEMPLATE)
-			{
-				AssetHelper.copyAssetIfNewer(asset, Path.combine(sourceSet + "/assets/", asset.resourceName));
-			}
-		}
 
 		context.CPP_DIR = targetDirectory + "/obj";
 		context.OUTPUT_DIR = targetDirectory;
-		context.ANDROID_INSTALL_LOCATION = project.config.getString("android.install-location", "auto");
-		context.ANDROID_MINIMUM_SDK_VERSION = project.config.getInt("android.minimum-sdk-version", 21);
+
+		context.ANDROID_PLAY_ASSETS_DELIVERY_PACKS = [];
+
+		for (asset in project.assets)
+		{
+			if (asset.type != AssetType.TEMPLATE && asset.embed != true)
+			{
+				if (asset.deliveryPackName != '' && !context.ANDROID_PLAY_ASSETS_DELIVERY_PACKS.contains(asset.deliveryPackName))
+				{
+					var gradleProject = project.config.getString("android.gradle-project-directory", "bin");
+
+					var padContext:Dynamic = {};
+					padContext.ANDROID_PLAY_ASSETS_DELIVERY_PACK = asset.deliveryPackName;
+					System.copyFileTemplate(project.templatePaths, "android/asset-pack/build.gradle", targetDirectory + "/" + gradleProject + "/" + asset.deliveryPackName + "/build.gradle", padContext);
+
+					context.ANDROID_PLAY_ASSETS_DELIVERY_PACKS.push(asset.deliveryPackName);
+				}
+			}
+		}
+
+		context.ANDROID_MINIMUM_SDK_VERSION = project.config.getInt("android.minimum-sdk-version", 28);
 		context.ANDROID_TARGET_SDK_VERSION = project.config.getInt("android.target-sdk-version", 35);
 		context.ANDROID_EXTENSIONS = project.config.getArrayString("android.extension");
-		context.ANDROID_PERMISSIONS = project.config.getArrayString("android.permission", [
-			"android.permission.WAKE_LOCK",
-			"android.permission.INTERNET",
-			"android.permission.VIBRATE",
-			"android.permission.ACCESS_NETWORK_STATE",
-			"android.permission.ACCESS_MEDIA_LOCATION",
-			"android.permission.MANAGE_EXTERNAL_STORAGE",
-			"android.permission.READ_MEDIA_IMAGES",
-			"android.permission.READ_MEDIA_VIDEO",
-			"android.permission.READ_MEDIA_AUDIO",
-			"android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
-			"android.permission.READ_EXTERNAL_STORAGE",
-			"android.permission.WRITE_EXTERNAL_STORAGE"
-		]);
-		context.ANDROID_GRADLE_VERSION = project.config.getString("android.gradle-version", "7.4.2");
-		context.ANDROID_GRADLE_PLUGIN = project.config.getString("android.gradle-plugin", "7.3.1");
+		context.ANDROID_PERMISSIONS = project.config.getArrayString("android.permission", []);
+		context.ANDROID_GRADLE_VERSION = project.config.getString("android.gradle-version", "8.9");
+		context.ANDROID_GRADLE_PLUGIN = project.config.getString("android.gradle-plugin", "8.7.3");
 		context.ANDROID_USE_ANDROIDX = project.config.getString("android.useAndroidX", "true");
 		context.ANDROID_ENABLE_JETIFIER = project.config.getString("android.enableJetifier", "false");
+		context.ANDROID_GRADLE_PROPERTIES = project.config.getKeyValueArray("android.gradle-properties");
 		context.ANDROID_DISPLAY_CUTOUT = project.config.getString("android.layoutInDisplayCutoutMode", "shortEdges");
 
+		context.ANDROID_MANIFEST = project.config.getKeyValueArray("android.manifest", {
+			"android:versionCode": project.meta.buildNumber,
+			"android:versionName": project.meta.version,
+			"android:installLocation": project.config.getString("android.install-location", "auto")
+		});
+		context.ANDROID_MANIFEST_CHILDREN = project.config.get("android.manifest").xmlChildren;
 		context.ANDROID_APPLICATION = project.config.getKeyValueArray("android.application", {
 			"android:label": project.meta.title,
-			"android:appCategory":"game",
 			"android:allowBackup": "true",
-			"android:theme": "@android:style/Theme.NoTitleBar" + (project.window.fullscreen ? ".Fullscreen" : ""),
+			"android:theme": "@style/LimeAppMainTheme" + (project.window.fullscreen ? "Fullscreen" : ""),
+			"android:enableOnBackInvokedCallback": "false",
 			"android:hardwareAccelerated": "true",
-			"android:appCategory": "game" ,
 			"android:allowNativeHeapPointerTagging": context.ANDROID_TARGET_SDK_VERSION >= 30 ? "false" : null,
-			"android:requestLegacyExternalStorage": context.ANDROID_TARGET_SDK_VERSION >= 29 ? "true" : null,
-			"android:preserveLegacyExternalStorage": context.ANDROID_TARGET_SDK_VERSION >= 30 ? "true" : null,
 			"android:largeHeap": "true"
 		});
+		context.ANDROID_APPLICATION_CHILDREN = project.config.get("android.application").xmlChildren;
 		context.ANDROID_ACTIVITY = project.config.getKeyValueArray("android.activity", {
 			"android:name": "MainActivity",
 			"android:exported": "true",
-			"android:launchMode": "singleTask",
+			"android:alwaysRetainTaskState": "true",
+			"android:launchMode": "singleTop",
+			"android:preferMinimalPostProcessing": "true",
 			"android:label": project.meta.title,
-			"android:resizeableActivity": '${project.window.resizable}',
+			"android:resizeableActivity": project.window.resizable,
 			"android:configChanges": project.config.getArrayString("android.configChanges",
-				["layoutDirection", "locale", "grammaticalGender", "fontScale", "fontWeightAdjustment", "orientation", "uiMode", "screenLayout", "screenSize", "smallestScreenSize", "keyboard", "keyboardHidden", "navigation"])
+				["layoutDirection", "locale", "orientation", "uiMode", "screenLayout", "screenSize", "smallestScreenSize", "keyboard", "keyboardHidden", "navigation"])
 				.join("|"),
 			"android:screenOrientation": project.window.orientation == PORTRAIT ? "sensorPortrait" : (project.window.orientation == LANDSCAPE ? "sensorLandscape" : null)
 		});
+		context.ANDROID_ACTIVITY_CHILDREN = project.config.get("android.activity").xmlChildren;
 		context.ANDROID_ACCEPT_FILE_INTENT = project.config.getArrayString("android.accept-file-intent", []);
-
-		context.SHARE_FILES = project.haxedefs.exists("SHARE_MOBILE_FILES");
 
 		if (!project.environment.exists("ANDROID_SDK") || !project.environment.exists("ANDROID_NDK_ROOT"))
 		{
@@ -524,6 +499,33 @@ class AndroidPlatform extends PlatformTarget
 			Log.error("You must define ANDROID_SDK and ANDROID_NDK_ROOT to target Android, please run '" + command + " setup android' first");
 			Sys.exit(1);
 		}
+		else
+		{
+			var sdkPath = project.environment.get("ANDROID_SDK");
+			if (!FileSystem.exists(sdkPath))
+			{
+				Log.error("The path specified for ANDROID_SDK does not exist: " + sdkPath);
+				Sys.exit(1);
+			}
+			if (!FileSystem.isDirectory(sdkPath))
+			{
+				Log.error("The path specified for ANDROID_SDK must be a directory: " + sdkPath);
+				Sys.exit(1);
+			}
+			var ndkPath = project.environment.get("ANDROID_NDK_ROOT");
+			if (!FileSystem.exists(ndkPath))
+			{
+				Log.error("The path specified for ANDROID_NDK_ROOT does not exist: " + ndkPath);
+				Sys.exit(1);
+			}
+			if (!FileSystem.isDirectory(ndkPath))
+			{
+				Log.error("The path specified for ANDROID_NDK_ROOT must be a directory: " + ndkPath);
+				Sys.exit(1);
+			}
+		}
+
+		context.ANDROID_GRADLE_MAVEN_REPOSITORIES = project.config.getArrayString("android.gradle-maven-repositories", []);
 
 		if (project.config.exists("android.gradle-build-directory"))
 		{
@@ -571,8 +573,8 @@ class AndroidPlatform extends PlatformTarget
 		if (Reflect.hasField(context,
 			"KEY_STORE_ALIAS_PASSWORD")) context.KEY_STORE_ALIAS_PASSWORD = StringTools.replace(context.KEY_STORE_ALIAS_PASSWORD, "\\", "\\\\");
 
-		var index = 1;
 		context.ANDROID_LIBRARY_PROJECTS = [];
+		context.ANDROID_LIBRARY_DEPENDENCIES = [];
 
 		for (dependency in project.dependencies)
 		{
@@ -582,17 +584,16 @@ class AndroidPlatform extends PlatformTarget
 				&& (FileSystem.exists(Path.combine(dependency.path, "project.properties"))
 					|| FileSystem.exists(Path.combine(dependency.path, "build.gradle"))))
 			{
-				var name = dependency.name;
-				if (name == "") name = "project" + index;
-
 				context.ANDROID_LIBRARY_PROJECTS.push(
 					{
-						name: name,
-						index: index,
-						path: "deps/" + name,
+						name: dependency.name,
+						path: "deps/" + dependency.name,
 						source: dependency.path
 					});
-				index++;
+			}
+			else if (dependency.name != "")
+			{
+				context.ANDROID_LIBRARY_DEPENDENCIES.push(dependency.name);
 			}
 		}
 
@@ -604,65 +605,46 @@ class AndroidPlatform extends PlatformTarget
 				break;
 			}
 		}
-		// P-Slice exclusive
-		if (project.config.exists("android.pslice-firebase-sdk-path"))
-		{
-			context.PSLICE_FIREBASE_SDK = project.config.getString("android.pslice-firebase-sdk-path");
-		}
-		// if (project.config.exists("android.round-icon"))
-		// {
-		// 	var icons = [new Icon(project.config.getString("android.round-icon"))];
-		// 	var iconTypes = ["ldpi", "mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"];
-		// 	var iconSizes = [36, 48, 72, 96, 144, 192];
-		// 	for (i in 0...iconTypes.length)
-		// 	{
-		// 		// create multiple icons, only set "android:icon" once
-		// 		if (IconHelper.createIcon(icons, iconSizes[i], iconSizes[i], sourceSet + "/res/mipmap-" + iconTypes[i] + "-v4/ic_launcher_round.png")
-		// 			&& !context.HAS_ROUND_ICON)
-		// 		{
-		// 			context.HAS_ROUND_ICON = true;
-		// 			context.ANDROID_APPLICATION.push({ key: "android:roundIcon", value: "@mipmap/ic_launcher_round" });
-		// 		}
-		// 		// make for Oreo users
-		// 		IconHelper.createIcon(icons, iconSizes[i], iconSizes[i], sourceSet + "/res/drawable-" + iconTypes[i] + "-v4/icon_round.png");
-		// 	}
-		// }
-		//
+
 		if (context.HAS_ICON == null)
 		{
 			var iconTypes = ["ldpi", "mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"];
 			var iconSizes = [36, 48, 72, 96, 144, 192];
 			var icons = project.icons;
 
-			if (icons.length == 0)
+			if (project.adaptiveIcon != null)
 			{
-				icons = [new Icon(System.findTemplate(project.templatePaths, "default/icon.svg"))];
-			}
-			for (i in 0...iconTypes.length)
-			{
-				// create multiple icons, only set "android:icon" once
-				if (IconHelper.createIcon(icons, iconSizes[i], iconSizes[i], sourceSet + "/res/mipmap-" + iconTypes[i] + "-v4/ic_launcher.png")
-					&& !context.HAS_ICON)
+				ProjectHelper.recursiveSmartCopyDirectory(project, project.adaptiveIcon.path, destination + "/app/src/main/res/", context);
+				context.HAS_ICON = true;
+				context.ANDROID_APPLICATION.push({ key: "android:icon", value: "@mipmap/ic_launcher" });
+				if (project.adaptiveIcon.hasRoundIcon)
 				{
-					context.HAS_ICON = true;
-					context.ANDROID_APPLICATION.push({ key: "android:icon", value: "@mipmap/ic_launcher" });
+					context.ANDROID_APPLICATION.push({ key: "android:roundIcon", value: "@mipmap/ic_launcher_round" });
 				}
-				// make for Oreo users
-				IconHelper.createIcon(icons, iconSizes[i], iconSizes[i], sourceSet + "/res/drawable-" + iconTypes[i] + "-v4/icon.png");
 			}
-
-			var icon_xml:String = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<adaptive-icon xmlns:android=\"http://schemas.android.com/apk/res/android\">\n"+
-				"\t<background android:drawable=\"@color/yellow\" />\n"+
-				"\t<foreground android:drawable=\"@drawable/icon\" />\n";
-			if(project.config.exists("android.pslice-mono-icon")){
-				System.copyFile(project.config.get("android.pslice-mono-icon"),sourceSet + "/res/drawable/monochromeicon.png");
-				icon_xml +="\t<monochrome android:drawable=\"@drawable/monochromeicon\" />\n";
+			else
+			{
+				if (icons.length == 0)
+				{
+					icons = [new Icon(System.findTemplate(project.templatePaths, "default/icon.svg"))];
+				}
+				for (i in 0...iconTypes.length)
+				{
+					// create multiple icons, only set "android:icon" once
+					if (IconHelper.createIcon(icons, iconSizes[i], iconSizes[i], sourceSet + "/res/drawable-" + iconTypes[i] + "/icon.png")
+						&& !context.HAS_ICON)
+					{
+						context.HAS_ICON = true;
+						context.ANDROID_APPLICATION.push({ key: "android:icon", value: "@drawable/icon" });
+					}
+				}
+				IconHelper.createIcon(icons, 732, 412, sourceSet + "/res/drawable-xhdpi/ouya_icon.png");
 			}
-			icon_xml +="</adaptive-icon>";
-			System.makeDirectory(sourceSet + "/res/mipmap-anydpi-v26/");
-			System.writeText(icon_xml,sourceSet + "/res/mipmap-anydpi-v26/ic_launcher.xml");
-			IconHelper.createIcon(icons, 732, 412, sourceSet + "/res/drawable-xhdpi/ouya_icon.png");
 		}
+
+		System.removeDirectory(sourceSet + "/java");
+		System.removeDirectory(destination + "/app/libs");
+		System.removeDirectory(destination + "/deps");
 
 		var packageDirectory = project.meta.packageName;
 		packageDirectory = sourceSet + "/java/" + packageDirectory.split(".").join("/");
@@ -680,11 +662,11 @@ class AndroidPlatform extends PlatformTarget
 				{
 					if (Path.extension(javaPath) == "jar")
 					{
-						copyIfNewer(javaPath, destination + "/app/libs/" + Path.withoutDirectory(javaPath));
+						System.copyFile(javaPath, destination + "/app/libs/" + Path.withoutDirectory(javaPath));
 					}
 					else
 					{
-						copyIfNewer(javaPath, sourceSet + "/java/" + Path.withoutDirectory(javaPath));
+						System.copyFile(javaPath, sourceSet + "/java/" + Path.withoutDirectory(javaPath));
 					}
 				}
 			}
@@ -705,29 +687,51 @@ class AndroidPlatform extends PlatformTarget
 		ProjectHelper.recursiveSmartCopyTemplate(project, "haxe", targetDirectory + "/haxe", context);
 		ProjectHelper.recursiveSmartCopyTemplate(project, "android/hxml", targetDirectory + "/haxe", context);
 
+		copyProjectAssets(destination, sourceSet + "/assets/");
+	}
+
+	private override function copyProjectAssets(outputDirectory:String, assetDirectory:String = null)
+	{
+		if (assetDirectory == null)
+		{
+			assetDirectory = outputDirectory;
+		}
+		else if (!StringTools.startsWith(assetDirectory, targetDirectory))
+		{
+			assetDirectory = Path.combine(outputDirectory, assetDirectory);
+		}
+
+		var embedDirectory = Path.combine(targetDirectory, "obj/tmp");
+
 		for (asset in project.assets)
 		{
 			if (asset.type == AssetType.TEMPLATE)
 			{
-				var targetPath = Path.combine(destination, asset.targetPath);
-				System.mkdir(Path.directory(targetPath));
-				AssetHelper.copyAsset(asset, targetPath, context);
+				var path = Path.combine(outputDirectory, asset.targetPath);
+				System.mkdir(Path.directory(path));
+				AssetHelper.copyAsset(asset, path, project.templateContext);
+			}
+			else
+			{
+				asset.targetPath = asset.resourceName;
+
+				if (asset.embed == true)
+				{
+					if (asset.sourcePath == "")
+					{
+						var path = Path.combine(embedDirectory, asset.targetPath);
+						System.mkdir(Path.directory(path));
+						AssetHelper.copyAsset(asset, path);
+						asset.sourcePath = path;
+					}
+				}
+				else
+				{
+					var path = Path.combine(asset.deliveryPackName != '' ? (outputDirectory + "/" + asset.deliveryPackName + "/src/main/assets/") : assetDirectory, asset.targetPath);
+					System.mkdir(Path.directory(path));
+					AssetHelper.copyAssetIfNewer(asset, path);
+				}
 			}
 		}
-	}
-
-	public override function watch():Void
-	{
-		var hxml = getDisplayHXML();
-		var dirs = hxml.getClassPaths(true);
-
-		var outputPath = Path.combine(Sys.getCwd(), project.app.path);
-		dirs = dirs.filter(function(dir)
-		{
-			return (!Path.startsWith(dir, outputPath));
-		});
-
-		var command = ProjectHelper.getCurrentCommand();
-		System.watch(command, dirs);
 	}
 }
