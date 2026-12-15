@@ -469,6 +469,14 @@ class NativeAudioSource
 
 		if (loopPoints != null) loopPoints[0] = loopPoints[1] = 0;
 		pauseSample = 0;
+
+		// Release the OpenAL source so idle or pooled AudioSources do not keep
+		// holding on to the limited hardware source pool. load() recreates it.
+		if (source != null)
+		{
+			AL.deleteSource(source);
+			source = null;
+		}
 	}
 
 	public function play():Void
