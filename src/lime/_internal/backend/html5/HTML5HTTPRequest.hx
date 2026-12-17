@@ -38,11 +38,9 @@ class HTML5HTTPRequest
 	private var binary:Bool;
 	private var parent:_IHTTPRequest;
 	private var request:XMLHttpRequest;
-	private var validStatus0:Bool;
 
 	public function new()
 	{
-		validStatus0 = #if allow_status_0 true #else ~/Tizen/gi.match(Browser.window.navigator.userAgent) #end;
 	}
 
 	public function cancel():Void
@@ -308,7 +306,8 @@ class HTML5HTTPRequest
 		if (parent.enableResponseHeaders)
 		{
 			parent.responseHeaders = [];
-			var name, value;
+			var name:String;
+			var value:String;
 
 			for (line in request.getAllResponseHeaders().split("\n"))
 			{
@@ -421,7 +420,7 @@ class HTML5HTTPRequest
 				bytes = Bytes.ofData(request.response);
 			}
 
-			if (request.status != null && ((request.status >= 200 && request.status < 400) || (validStatus0 && request.status == 0)))
+			if (request.status != null && ((request.status >= 200 && request.status < 400)))
 			{
 				processResponse();
 				promise.complete(bytes);
@@ -444,7 +443,7 @@ class HTML5HTTPRequest
 
 	private static function __loadImage(uri:String, promise:Promise<Image>, options:Int):Void
 	{
-		var image:JSImage = untyped #if haxe4 js.Syntax.code #else __js__ #end ('new window.Image ()');
+		var image:JSImage = untyped js.Syntax.code('new window.Image ()');
 
 		if (!__isSameOrigin(uri))
 		{
@@ -453,7 +452,7 @@ class HTML5HTTPRequest
 
 		if (supportsImageProgress == null)
 		{
-			supportsImageProgress = untyped #if haxe4 js.Syntax.code #else __js__ #end ("'onprogress' in image");
+			supportsImageProgress = untyped js.Syntax.code("'onprogress' in image");
 		}
 
 		if (supportsImageProgress || __isInMemoryURI(uri))
@@ -534,7 +533,7 @@ class HTML5HTTPRequest
 		{
 			if (request.readyState != 4) return;
 
-			if (request.status != null && ((request.status >= 200 && request.status < 400) || (validStatus0 && request.status == 0)))
+			if (request.status != null && ((request.status >= 200 && request.status < 400)))
 			{
 				processResponse();
 				promise.complete(request.responseText);
