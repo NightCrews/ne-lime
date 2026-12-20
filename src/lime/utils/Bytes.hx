@@ -20,6 +20,8 @@ abstract Bytes(HaxeBytes) from HaxeBytes to HaxeBytes
 	{
 		#if js
 		this = new HaxeBytes(bytesData);
+		// bytesData may have extra bytes. See https://github.com/HaxeFoundation/haxe/issues/8974
+		this.length = length;
 		#elseif hl
 		this = new HaxeBytes(bytesData, length);
 		#else
@@ -89,26 +91,21 @@ abstract Bytes(HaxeBytes) from HaxeBytes to HaxeBytes
 		return new Bytes(bytes.length, bytes.getData());
 	}
 
+	public static function fromFile(path:String):Bytes
+	{
+		#if (sys && lime_cffi && !macro)
+		var bytes = Bytes.alloc(0);
+		NativeCFFI.lime_bytes_read_file(path, bytes);
+		if (bytes.length > 0) return bytes;
+		#end
+		return null;
+	}
+
 	public static function toFile(path:String, bytes:Bytes):Void
 	{
 		#if (sys && lime_cffi && !macro)
 		NativeCFFI.lime_bytes_write_file(path, bytes);
 		#end
-	}
-
-	public static function fromFile(path:String):Bytes
-	{
-		#if (sys && lime_cffi && !macro)
-		#if !cs
-		var bytes = Bytes.alloc(0);
-		NativeCFFI.lime_bytes_read_file(path, bytes);
-		if (bytes.length > 0) return bytes;
-		#else
-		var data:Dynamic = NativeCFFI.lime_bytes_read_file(path, null);
-		if (data != null) return new Bytes(data.length, data.b);
-		#end
-		#end
-		return null;
 	}
 
 	public static function loadFromBytes(bytes:haxe.io.Bytes):Future<Bytes>

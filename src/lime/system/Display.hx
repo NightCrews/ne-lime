@@ -26,6 +26,11 @@ class Display
 	public var dpi(default, null):Float;
 
 	/**
+	 * Orientation of the display
+	 */
+	public var orientation(default, null):Orientation;
+
+	/**
 	 * The name of the device, such as "Samsung SyncMaster P2350", "iPhone 6", "Oculus Rift DK2", etc.
 	**/
 	public var name(default, null):String;
@@ -36,14 +41,9 @@ class Display
 	public var supportedModes(default, null):Array<DisplayMode>;
 
 	/**
-	 * Orientation of the display
-	 */
-	public var orientation(default, null):Orientation;
-
-	/**
-	The area within the display's `bounds` where it is safe to render
-	content without being obscured by notches, holes, or other display
-	cutouts.
+		The area within the display's `bounds` where it is safe to render
+		content without being obscured by notches, holes, or other display
+		cutouts.
 	**/
 	public var safeArea(default, null):Rectangle;
 

@@ -13,8 +13,6 @@ import js.html.Element;
 #end
 #if openfl
 import openfl.display.Stage;
-#elseif flash
-import flash.display.Stage;
 #else
 typedef Stage = Dynamic;
 #end
@@ -32,12 +30,11 @@ class Window
 	public var borderless(get, set):Bool;
 	public var context(default, null):RenderContext;
 	public var cursor(get, set):MouseCursor;
-	public var display(get, null):Display;
+	public var display(get, never):Display;
 	public var displayMode(get, set):DisplayMode;
 	#if (!lime_doc_gen || (js && html5))
 	public var element(default, null):#if (js && html5) Element #else Dynamic #end;
 	#end
-
 	public var nativeHandle(get, never):Dynamic;
 
 	/**
@@ -48,11 +45,15 @@ class Window
 	**/
 	public var frameRate(get, set):Float;
 
+	/**
+	 * How the pacer aligns presents with the display refresh. Defaults to `AUTO`,
+	 * which behaves like `ADAPTIVE`.
+	**/
 	public var framePacerMode(get, set):WindowFramePacerMode;
 
 	public var fullscreen(get, set):Bool;
 	public var height(get, set):Int;
-	public var hidden(get, null):Bool;
+	public var hidden(get, never):Bool;
 	public var id(default, null):Int;
 	public var maxHeight(get, set):Int;
 	public var maximized(get, set):Bool;
@@ -80,14 +81,12 @@ class Window
 		Fired when the user presses a key down when this window has focus.
 	**/
 	public var onKeyDown(default, null) = new Event<KeyCode->KeyModifier->Void>();
-
 	public var onKeyDownPrecise(default, null) = new Event<KeyCode->KeyModifier->haxe.Int64->Void>();
 
 	/**
 		Fired when the user releases a key that was down.
 	**/
 	public var onKeyUp(default, null) = new Event<KeyCode->KeyModifier->Void>();
-
 	public var onKeyUpPrecise(default, null) = new Event<KeyCode->KeyModifier->haxe.Int64->Void>();
 
 	public var onLeave(default, null) = new Event<Void->Void>();
@@ -144,18 +143,17 @@ class Window
 	public var opacity(get, set):Float;
 	public var parameters:Dynamic;
 	public var resizable(get, set):Bool;
-	public var scale(get, null):Float;
-	#if (!lime_doc_gen || flash || openfl)
+	public var scale(get, never):Float;
+	#if (!lime_doc_gen || openfl)
 	public var stage(default, null):Stage;
 	#end
 	public var textInputEnabled(get, set):Bool;
 	public var title(get, set):String;
 	public var visible(get, set):Bool;
+	public var alwaysOnTop(get, set):Bool;
 	public var width(get, set):Int;
 	public var x(get, set):Int;
 	public var y(get, set):Int;
-
-	public var alwaysOnTop(get, set):Bool;
 
 	@:allow(openfl.display.Stage)
 	@:allow(lime.app.Application)
@@ -163,10 +161,9 @@ class Window
 	private var clickCount:Int = 0;
 
 	@:noCompletion private var __attributes:WindowAttributes;
-	@:noCompletion private var __framePacerMode:WindowFramePacerMode = AUTO;
-	@:noCompletion private var __alwaysOnTop:Bool;
 	@:noCompletion private var __backend:WindowBackend;
 	@:noCompletion private var __borderless:Bool;
+	@:noCompletion private var __framePacerMode:WindowFramePacerMode = AUTO;
 	@:noCompletion private var __fullscreen:Bool;
 	@:noCompletion private var __height:Int;
 	@:noCompletion private var __hidden:Bool;
@@ -175,7 +172,7 @@ class Window
 	@:noCompletion private var __resizable:Bool;
 	@:noCompletion private var __scale:Float;
 	@:noCompletion private var __title:String;
-	@:noCompletion private var __visible:Bool;
+	@:noCompletion private var __alwaysOnTop:Bool;
 	@:noCompletion private var __width:Int;
 	@:noCompletion private var __x:Int;
 	@:noCompletion private var __y:Int;
@@ -232,7 +229,13 @@ class Window
 		__x = 0;
 		__y = 0;
 		__title = Reflect.hasField(__attributes, "title") ? __attributes.title : "";
+		__hidden = false;
+		__borderless = Reflect.hasField(__attributes, "borderless") ? __attributes.borderless : false;
+		__resizable = Reflect.hasField(__attributes, "resizable") ? __attributes.resizable : false;
+		__maximized = Reflect.hasField(__attributes, "maximized") ? __attributes.maximized : false;
+		__minimized = Reflect.hasField(__attributes, "minimized") ? __attributes.minimized : false;
 		__framePacerMode = Reflect.hasField(__attributes, "framePacerMode") ? __attributes.framePacerMode : AUTO;
+
 		id = -1;
 
 		__backend = new WindowBackend(this);
@@ -442,9 +445,9 @@ class Window
 		#end
 	}
 
-	public function alert(message:String = null, title:String = null):Void
+	public function alert(?type:MessageBoxType = INFORMATION, message:String = null, title:String = null, buttons:Array<String> = null):Int
 	{
-		__backend.alert(message, title);
+		return __backend.alert(type, message, title, buttons);
 	}
 
 	public function close():Void
@@ -457,17 +460,21 @@ class Window
 		__backend.focus();
 	}
 
+	/**
+	 * Sets the swap interval for the current window.
+	 * @return `false` if the swap interval could not be set
+	**/
+	public function setVSyncMode(mode:lime.ui.WindowVSyncMode):Bool
+	{
+		return __backend.setVSyncMode(mode);
+	}
+
 	public function move(x:Int, y:Int):Void
 	{
 		__backend.move(x, y);
 
 		__x = x;
 		__y = y;
-	}
-
-	public function setVSyncMode(mode:lime.ui.WindowVSyncMode):Bool
-	{
-		return __backend.setVSyncMode(mode);
 	}
 
 	public function readPixels(rect:Rectangle = null):Image
@@ -568,6 +575,11 @@ class Window
 		return __backend.setDisplayMode(value);
 	}
 
+	@:noCompletion private function get_nativeHandle():Dynamic
+	{
+		return __backend.getNativeHandle();
+	}
+
 	@:noCompletion private inline function get_borderless():Bool
 	{
 		return __borderless;
@@ -583,9 +595,9 @@ class Window
 		return __backend.getFrameRate();
 	}
 
-	@:noCompletion private function get_nativeHandle():Dynamic
+	@:noCompletion private inline function set_frameRate(value:Float):Float
 	{
-		return __backend.getNativeHandle();
+		return __backend.setFrameRate(value);
 	}
 
 	@:noCompletion private inline function get_framePacerMode():WindowFramePacerMode
@@ -599,22 +611,8 @@ class Window
 		{
 			__framePacerMode = value;
 		}
+
 		return __framePacerMode;
-	}
-
-	@:noCompletion private inline function get_alwaysOnTop():Bool
-	{
-		return __alwaysOnTop;
-	}
-
-	@:noCompletion private function set_alwaysOnTop(value:Bool):Bool
-	{
-		return __alwaysOnTop = __backend.setAlwaysOnTop(value);
-	}
-
-	@:noCompletion private inline function set_frameRate(value:Float):Float
-	{
-		return __backend.setFrameRate(value);
 	}
 
 	@:noCompletion private inline function get_fullscreen():Bool
@@ -774,13 +772,23 @@ class Window
 
 	@:noCompletion private inline function get_visible():Bool
 	{
-		return __visible;
+		return !__hidden;
 	}
 
 	@:noCompletion private function set_visible(value:Bool):Bool
 	{
-		__visible = __backend.setVisible(value);
-		return __visible;
+		__hidden = !__backend.setVisible(value);
+		return !__hidden;
+	}
+
+	@:noCompletion private inline function get_alwaysOnTop():Bool
+	{
+		return __alwaysOnTop;
+	}
+
+	@:noCompletion private function set_alwaysOnTop(value:Bool):Bool
+	{
+		return __alwaysOnTop = __backend.setAlwaysOnTop(value);
 	}
 
 	@:noCompletion private inline function get_width():Int
@@ -817,11 +825,7 @@ class Window
 	}
 }
 
-#if air
-@:noCompletion private typedef WindowBackend = lime._internal.backend.air.AIRWindow;
-#elseif flash
-@:noCompletion private typedef WindowBackend = lime._internal.backend.flash.FlashWindow;
-#elseif (js && html5)
+#if (js && html5)
 @:noCompletion private typedef WindowBackend = lime._internal.backend.html5.HTML5Window;
 #else
 @:noCompletion private typedef WindowBackend = lime._internal.backend.native.NativeWindow;

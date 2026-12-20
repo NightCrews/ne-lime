@@ -47,6 +47,27 @@ extern "C" {
 #end
 class System
 {
+	#if target.threaded
+	/**
+		The thread that created the `Application`, used to keep GL work on the
+		thread that owns the render context.
+	**/
+	@:noCompletion public static var mainThread:sys.thread.Thread;
+	#end
+
+	/**
+		Returns whether the current thread is the application's main thread.
+		OpenGL calls are only valid on this thread.
+	**/
+	public static function isMainThread():Bool
+	{
+		#if target.threaded
+		return mainThread == null || sys.thread.Thread.current() == mainThread;
+		#else
+		return true;
+		#end
+	}
+
 	/**
 		Determines if the screen saver is allowed to start or not.
 	**/

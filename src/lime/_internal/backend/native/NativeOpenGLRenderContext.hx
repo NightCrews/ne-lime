@@ -2105,7 +2105,10 @@ class NativeOpenGLRenderContext
 	{
 		if (__supportedExtensions == null)
 		{
-			// TODO: getStringi for newer GL versions
+			inline function pushExtension(extension:String)
+			{
+				__supportedExtensions.push(StringTools.startsWith(extension, "GL_") ? extension.substr(3) : extension);
+			}
 
 			__supportedExtensions = new Array<String>();
 			var extensions = getString(GL.EXTENSIONS);
@@ -2113,18 +2116,16 @@ class NativeOpenGLRenderContext
 			if (extensions != null)
 			{
 				var extensionList = extensions.split(" ");
+				for (extension in extensionList) pushExtension(extension);
+			}
+			else
+			{
+				// In a core profile glGetString(GL_EXTENSIONS) returns null,
+				// use the indexed GL 3.0+ method instead.
+				getError(); // ignore the invalid enum error here
 
-				for (extension in extensionList)
-				{
-					if (StringTools.startsWith(extension, "GL_"))
-					{
-						__supportedExtensions.push(extension.substr(3));
-					}
-					else
-					{
-						__supportedExtensions.push(extension);
-					}
-				}
+				var num = getInteger(GL.NUM_EXTENSIONS);
+				for (i in 0...num) pushExtension(getStringi(GL.EXTENSIONS, i));
 			}
 		}
 

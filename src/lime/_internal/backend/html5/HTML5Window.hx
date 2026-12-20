@@ -245,12 +245,15 @@ class HTML5Window
 		}
 	}
 
-	public function alert(message:String = null, title:String = null):Void
+	public function alert(type:lime.ui.MessageBoxType, message:String, title:String, buttons:Array<String>):Int
 	{
 		if (message != null)
 		{
 			Browser.alert(message);
+			return 0;
 		}
+
+		return -1;
 	}
 
 	public function close():Void

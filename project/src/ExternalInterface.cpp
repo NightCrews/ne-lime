@@ -3296,20 +3296,54 @@ namespace lime {
 	}
 
 
-	void lime_window_alert (value window, HxString message, HxString title) {
+	int lime_window_alert (value window, int type, HxString message, HxString title, value buttons) {
 
 		Window* targetWindow = (Window*)val_data (window);
-		targetWindow->Alert (hxs_utf8 (message, nullptr), hxs_utf8 (title, nullptr));
+
+		std::vector<const char*> targetButtons;
+
+		if (buttons) {
+
+			int buttonCount = val_array_size (buttons);
+
+			targetButtons.reserve (buttonCount);
+
+			for (int i = 0; i < buttonCount; i++) {
+
+				targetButtons.push_back (val_string (val_array_i (buttons, i)));
+
+			}
+
+		}
+
+		return targetWindow->Alert (type, hxs_utf8 (message, nullptr), hxs_utf8 (title, nullptr), targetButtons.data (), targetButtons.size ());
 
 	}
 
 
-	HL_PRIM void HL_NAME(hl_window_alert) (HL_CFFIPointer* window, hl_vstring* message, hl_vstring* title) {
+	HL_PRIM int HL_NAME(hl_window_alert) (HL_CFFIPointer* window, int type, hl_vstring* message, hl_vstring* title, hl_varray* buttons) {
 
 		Window* targetWindow = (Window*)window->ptr;
-		const char *cmessage = message ? hl_to_utf8(message->bytes) : nullptr;
-		const char *ctitle = title ? hl_to_utf8(title->bytes) : nullptr;
-		targetWindow->Alert (cmessage, ctitle);
+
+		std::vector<const char*> targetButtons;
+
+		if (buttons) {
+
+			int buttonCount = buttons->size;
+
+			targetButtons.reserve (buttonCount);
+
+			hl_vstring** buttonsData = hl_aptr (buttons, hl_vstring*);
+
+			for (int i = 0; i < buttonCount; i++) {
+
+				targetButtons.push_back (hl_to_utf8 ((const uchar*)((*buttonsData++)->bytes)));
+
+			}
+
+		}
+
+		return targetWindow->Alert (type, message ? hl_to_utf8(message->bytes) : nullptr, title ? hl_to_utf8(title->bytes) : nullptr, targetButtons.data (), targetButtons.size ());
 
 	}
 
@@ -4238,7 +4272,7 @@ DEFINE_PRIME2v (lime_bytes_write_file);
 	DEFINE_PRIME2v (lime_system_set_hint);
 	DEFINE_PRIME2v (lime_text_event_manager_register);
 	DEFINE_PRIME2v (lime_touch_event_manager_register);
-	DEFINE_PRIME3v (lime_window_alert);
+	DEFINE_PRIME5 (lime_window_alert);
 	DEFINE_PRIME1v (lime_window_close);
 	DEFINE_PRIME1v (lime_window_context_flip);
 	DEFINE_PRIME1 (lime_window_context_lock);
@@ -4439,7 +4473,7 @@ DEFINE_PRIME2 (lime_window_set_always_on_top);
 	DEFINE_HL_PRIM (_VOID, hl_system_set_hint, _STRING _STRING);
 	DEFINE_HL_PRIM (_VOID, hl_text_event_manager_register, _FUN (_VOID, _NO_ARG) _TTEXT_EVENT);
 	DEFINE_HL_PRIM (_VOID, hl_touch_event_manager_register, _FUN (_VOID, _NO_ARG) _TTOUCH_EVENT);
-	DEFINE_HL_PRIM (_VOID, hl_window_alert, _TCFFIPOINTER _STRING _STRING);
+	DEFINE_HL_PRIM (_I32, hl_window_alert, _TCFFIPOINTER _I32 _STRING _STRING _ARR);
 	DEFINE_HL_PRIM (_VOID, hl_window_close, _TCFFIPOINTER);
 	DEFINE_HL_PRIM (_VOID, hl_window_context_flip, _TCFFIPOINTER);
 	DEFINE_HL_PRIM (_DYN, hl_window_context_lock, _TCFFIPOINTER);

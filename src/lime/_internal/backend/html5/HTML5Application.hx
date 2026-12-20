@@ -176,13 +176,13 @@ class HTML5Application
 			case 175:
 				return KeyCode.VOLUME_UP;
 			case 176:
-				return KeyCode.AUDIO_NEXT;
+				return KeyCode.MEDIA_NEXT_TRACK;
 			case 177:
-				return KeyCode.AUDIO_PREVIOUS;
+				return KeyCode.MEDIA_PREVIOUS_TRACK;
 			case 178:
-				return KeyCode.AUDIO_STOP;
+				return KeyCode.MEDIA_STOP;
 			case 179:
-				return KeyCode.AUDIO_PLAY;
+				return KeyCode.MEDIA_PLAY;
 			case 181:
 				return KeyCode.MUTE;
 			case 186:

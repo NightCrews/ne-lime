@@ -29,7 +29,7 @@ class AIRWindow extends FlashWindow
 		super(parent);
 	}
 
-	public override function alert(message:String, title:String):Void
+	public function alert(type:lime.ui.MessageBoxType, message:String, title:String, buttons:Array<String>):Int
 	{
 		if (nativeWindow != null)
 		{
@@ -41,7 +41,11 @@ class AIRWindow extends FlashWindow
 				htmlLoader.loadString("<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title></title><script></script></head><body></body></html>");
 				htmlLoader.window.alert(message);
 			}
+
+			return 0;
 		}
+
+		return -1;
 	}
 
 	public override function close():Void
