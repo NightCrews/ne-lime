@@ -891,7 +891,16 @@ namespace lime {
 
 		if (!inBackground) {
 
-			paced = framePacer.WaitFrameStart (frameTime.target);
+			// Avoid frame-pacer deadlocks when the window loses focus.
+			SDL_Window* focused = SDL_GetKeyboardFocus ();
+			if (!focused) focused = SDL_GetMouseFocus ();
+			bool hasFocus = focused != NULL;
+
+			if (hasFocus) {
+
+				paced = framePacer.WaitFrameStart (frameTime.target);
+
+			}
 
 		}
 

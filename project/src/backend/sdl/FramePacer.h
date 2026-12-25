@@ -58,6 +58,15 @@ namespace lime {
 
 		Uint64 now = SDL_GetTicksNS ();
 
+		// Guard against bad deadlines (clock jump / overflow-like math) causing long stalls.
+		// A frame wait should never block for seconds; cap to 250ms and keep pumping events.
+		const Uint64 maxWaitNs = 250000000ULL;
+		if (deadline > now + maxWaitNs) {
+
+			deadline = now + maxWaitNs;
+
+		}
+
 		if (now >= deadline) return;
 
 		if (!state.window) {
@@ -84,6 +93,9 @@ namespace lime {
 
 			SDL_DelayNS (sleepNs);
 
+			// Keep Windows message queue responsive during waits (focus lost/minimize can otherwise go "Not Responding").
+			SDL_PumpEvents ();
+
 			Uint64 over = SDL_GetTicksNS ();
 			over = over > target ? over - target : 0;
 
@@ -102,6 +114,9 @@ namespace lime {
 			FrameSpinPause ();
 
 		}
+
+		// Final pump after spin to avoid leaving OS messages unprocessed for long frames.
+		SDL_PumpEvents ();
 
 	}
 
